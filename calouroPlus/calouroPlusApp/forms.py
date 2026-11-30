@@ -251,7 +251,7 @@ class AulaForm(forms.ModelForm):
     
     class Meta:
         model = Aula
-        fields = ['disciplina', 'horario', 'preco', 'local', 'quantidade_alunos', 'modo']
+        fields = ['disciplina', 'descricao', 'horario', 'duracao', 'preco', 'local', 'quantidade_alunos', 'modo']
         labels = {
             'disciplina': 'Disciplina',
             'horario': 'Data e horário',
@@ -259,6 +259,8 @@ class AulaForm(forms.ModelForm):
             'local': 'Local',
             'quantidade_alunos': 'Número de vagas',
             'modo': 'Modo',
+            'descricao': 'Descrição',
+            'duracao': 'Duração',
         }
         help_texts = {
             'preco': 'Use 0 para aula gratuita.',
@@ -268,6 +270,7 @@ class AulaForm(forms.ModelForm):
             'horario': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'preco': forms.NumberInput(attrs={'min': 0, 'step': '0.01'}),
             'quantidade_alunos': forms.NumberInput(attrs={'min': 1}),
+            'descricao': forms.Textarea(attrs={'rows': 5, 'maxlength': 400, 'placeholder': 'Conte os tópicos que pretende cobrir e como a aula vai ajudar.'}),
         }
 
 

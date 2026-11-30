@@ -47,6 +47,13 @@ class Aula(models.Model):
         PRESENCIAL = 'presencial', 'Presencial'
         ONLINE = 'online', 'Online'
 
+    class Duracao(models.IntegerChoices):
+        MEIA_HORA = 30, '30 minutos'
+        UMA_HORA = 60, '1 hora'
+        UMA_HORA_E_MEIA = 90, '1 hora e meia'
+        DUAS_HORAS = 120, '2 horas'
+        TRES_HORAS = 180, '3 horas'
+
    
     tutor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='aulas_criadas')
     disciplina = models.ForeignKey(Disciplina, on_delete=models.PROTECT, related_name='aulas')
@@ -58,6 +65,8 @@ class Aula(models.Model):
     local = models.CharField(max_length=200, blank=True)
     quantidade_alunos = models.PositiveSmallIntegerField(default=1) 
     modo = models.CharField(max_length=10, choices=Modo.choices, default=Modo.PRESENCIAL)
+    descricao = models.TextField(max_length=400, default='')
+    duracao = models.PositiveSmallIntegerField(choices=Duracao.choices, default=Duracao.UMA_HORA)
 
     @property
     def vagas_restantes(self):

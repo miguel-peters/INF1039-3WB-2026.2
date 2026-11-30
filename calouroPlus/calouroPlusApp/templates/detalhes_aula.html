@@ -59,6 +59,14 @@
             <!-- INFORMAÇÕES DO DJANGO ADMIN -->
 
             <div class="item-detalhe">
+                <span class="icone-item">📝</span>
+                <div>
+                    <p class="rotulo">Descrição</p>
+                    <p>{{ aula.descricao|default:"Sem descrição" }}</p>
+                </div>
+            </div>
+
+            <div class="item-detalhe">
                 <span class="icone-item">👤</span>
                 <div>
                     <p class="rotulo">Tutor</p>
@@ -87,6 +95,14 @@
                 <div>
                     <p class="rotulo">Horário</p>
                     <p>{{ aula.horario|date:"H:i" }}</p>
+                </div>
+            </div>
+
+            <div class="item-detalhe">
+                <span class="icone-item">⏳</span>
+                <div>
+                    <p class="rotulo">Duração</p>
+                    <p>{{ aula.get_duracao_display }}</p>
                 </div>
             </div>
 

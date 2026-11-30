@@ -48,9 +48,24 @@
                 </div>
 
                 <div class="campo">
+                    <div class="rotulo-linha">
+                        <label for="{{ form.descricao.id_for_label }}">Descrição <span class="vermelho">*</span></label>
+                        <span class="limite">máx. 400 caracteres</span>
+                    </div>
+                    {{ form.descricao }}
+                    {{ form.descricao.errors }}
+                </div>
+
+                <div class="campo">
                     <label for="{{ form.horario.id_for_label }}">Data e horário <span class="vermelho">*</span></label>
                     {{ form.horario }}
                     {{ form.horario.errors }}
+                </div>
+
+                <div class="campo">
+                    <label for="{{ form.duracao.id_for_label }}">Duração <span class="vermelho">*</span></label>
+                    {{ form.duracao }}
+                    {{ form.duracao.errors }}
                 </div>
 
                 <div class="campo">
