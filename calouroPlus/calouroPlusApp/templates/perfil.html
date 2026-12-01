@@ -112,6 +112,25 @@
         </div>
 
         <div class="caixa">
+            <div class="titulo-caixa">
+                <p class="rotulo">Tutores que sigo</p>
+                <p class="cinza">{{ usuario.seguindo.count }} tutores</p>
+            </div>
+
+            <div class="materias">
+                {% for tutor in usuario.seguindo.all %}
+                    <form method="POST" action="{% url 'seguir_tutor' tutor.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="voltar" value="{% url 'perfil' %}">
+                        <span>{{ tutor.nome|default:tutor.username }} <button type="submit" class="remover">✕</button></span>
+                    </form>
+                {% empty %}
+                    <p>Você ainda não segue nenhum tutor.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="caixa">
             <h2>Notificações</h2>
             <p class="cinza">Escolha como deseja receber as atualizações sobre suas aulas e mensagens.</p>
 

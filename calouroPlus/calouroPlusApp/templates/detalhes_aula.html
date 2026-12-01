@@ -34,6 +34,15 @@
 
     <div class="conteudo">
 
+        {% for mensagem in messages %}
+            {% if mensagem.tags == 'error' %}
+                <p class="aviso">{{ mensagem }}</p>
+            {% else %}
+                <p class="sucesso">{{ mensagem }}</p>
+            {% endif %}
+        {% endfor %}
+
+
         <div class="titulo-pagina">
             <div>
                 <p class="semestre">PUC-Rio • Calouro+</p>
@@ -72,6 +81,18 @@
                     <p class="rotulo">Tutor</p>
                     <p>{{ aula.tutor.nome|default:aula.tutor.username }}</p>
                 </div>
+
+                {% if aula.tutor != user %}
+                    <form method="POST" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
+                        {% csrf_token %}
+                        <input type="hidden" name="voltar" value="{{ request.path }}">
+                        {% if aula.tutor in user.seguindo.all %}
+                            <button type="submit" class="botao-claro">Deixar de seguir</button>
+                        {% else %}
+                            <button type="submit" class="botao-claro">Seguir tutor</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
             </div>
 
             <div class="item-detalhe">

@@ -34,7 +34,11 @@
 
     <div class="conteudo">
         {% for mensagem in messages %}
-            <p class="sucesso">{{ mensagem }}</p>
+            {% if mensagem.tags == 'error' %}
+                <p class="aviso">{{ mensagem }}</p>
+            {% else %}
+                <p class="sucesso">{{ mensagem }}</p>
+            {% endif %}
         {% endfor %}
 
         <div class="titulo">
@@ -64,6 +68,9 @@
                 <label class="campo-check">
                     {{ form.so_preferencias }} {{ form.so_preferencias.label }}
                 </label>
+                <label class="campo-check">
+                    {{ form.so_seguindo }} {{ form.so_seguindo.label }}
+                </label>
                 <button type="submit" class="botao">Buscar</button>
                 <a href="{% url 'feed' %}" class="botao-claro">Limpar</a>
             </div>
@@ -71,13 +78,18 @@
 
         <div class="botoes-interesses">
             <a href="{% url 'feed' %}"
-                class="botao {% if not form.so_preferencias.value %}selecionado{% endif %}">
+                class="botao {% if not form.so_preferencias.value and not form.so_seguindo.value %}selecionado{% endif %}">
                 Todas
             </a>
 
             <a href="{% url 'feed' %}?so_preferencias=on"
                 class="botao {% if form.so_preferencias.value %}selecionado{% endif %}">
                 Meus interesses
+            </a>
+
+            <a href="{% url 'feed' %}?so_seguindo=on"
+                class="botao {% if form.so_seguindo.value %}selecionado{% endif %}">
+                Tutores que sigo
             </a>
         </div>
         {% for aula in aulas %}
@@ -88,6 +100,18 @@
                     <h2 class="aula-titulo">{{ aula.disciplina.nome }}</h2>
                     <p class="aula-tutor">com {{ aula.tutor.nome }}</p>
                 </div>
+
+                {% if aula.tutor != user %}
+                    <form method="POST" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
+                        {% csrf_token %}
+                        <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                        {% if aula.tutor in user.seguindo.all %}
+                            <button type="submit" class="btn-seguir">Seguindo ✓</button>
+                        {% else %}
+                            <button type="submit" class="btn-seguir">+ Seguir</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
             </div>
 
             {% if aula.local %}

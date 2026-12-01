@@ -33,6 +33,14 @@
     </header>
 
     <div class="conteudo">
+        {% for mensagem in messages %}
+            {% if mensagem.tags == 'error' %}
+                <p class="aviso">{{ mensagem }}</p>
+            {% else %}
+                <p class="sucesso">{{ mensagem }}</p>
+            {% endif %}
+        {% endfor %}
+
 
         <!-- TÍTULO -->
 
@@ -162,11 +170,13 @@
 
                 <!-- DESINSCREVER-SE -->
 
-                <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
-                    {% csrf_token %}
+                {% if aula.horario >= agora %}
+                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                        {% csrf_token %}
 
-                    <button type="submit" class="botao-desinscrever">Desinscrever-se</button>
-                </form>
+                        <button type="submit" class="botao-desinscrever">Desinscrever-se</button>
+                    </form>
+                {% endif %}
 
             </div>
 

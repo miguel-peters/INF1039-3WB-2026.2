@@ -16,6 +16,14 @@ def normalizar(texto):
     return ' '.join(sem_acento.casefold().split())
  
  
+def _achar(modelo, nome):
+    alvo = normalizar(nome)
+    for objeto in modelo.objects.all():
+        if normalizar(objeto.nome) == alvo:
+            return objeto
+    return None
+
+
 def _achar_ou_criar(modelo, nome):
     alvo = normalizar(nome)
     for objeto in modelo.objects.all():
@@ -188,14 +196,37 @@ class CompletarCadastroForm(forms.Form):
         return ' '.join(self.cleaned_data['nome'].split())
  
     def clean_curso(self):
-        return ' '.join(self.cleaned_data['curso'].split())
+        nome_curso = ' '.join(self.cleaned_data['curso'].split())
+        curso = _achar(Curso, nome_curso)
+
+        if curso is None:
+            raise forms.ValidationError(f'Curso não cadastrado: "{nome_curso}".')
+
+        return curso
+
+    def clean_materias(self):
+        disciplinas = []
+        erros = []
+
+        for nome_materia in self.cleaned_data['materias']:
+            disciplina = _achar(Disciplina, nome_materia)
+
+            if disciplina is None:
+                erros.append(f'Matéria não cadastrada: "{nome_materia}".')
+            else:
+                disciplinas.append(disciplina)
+
+        if erros:
+            raise forms.ValidationError(erros)
+
+        return disciplinas
  
     def save(self):
         usuario = self.usuario
         usuario.nome = self.cleaned_data['nome']
-        usuario.curso = _achar_ou_criar(Curso, self.cleaned_data['curso'])
+        usuario.curso = self.cleaned_data['curso']
         usuario.save()
-        usuario.disciplinas.set([_achar_ou_criar(Disciplina, nome) for nome in self.cleaned_data['materias']])
+        usuario.disciplinas.set(self.cleaned_data['materias'])
         return usuario
 
  
@@ -218,6 +249,7 @@ class FiltroAulaForm(forms.Form):
         label='Modo',
     )
     so_preferencias = forms.BooleanField(required=False, label='Só as minhas preferências')
+    so_seguindo = forms.BooleanField(required=False, label='Só de tutores que eu sigo')
  
     def filtrar(self, aulas, usuario):
 

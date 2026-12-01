@@ -302,3 +302,27 @@ h1 {
     margin-bottom: 16px;
     font-weight: bold;
 }
+
+.aviso {
+    background-color: white;
+    color: #a83f32;
+    border: 1px solid #a83f32;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-weight: bold;
+}
+
+.seguir {
+    margin-left: auto;
+}
+
+.btn-seguir {
+    background-color: white;
+    color: #1d2b4f;
+    border: 1px solid #1d2b4f;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-weight: bold;
+    cursor: pointer;
+}

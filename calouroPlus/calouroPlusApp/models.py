@@ -37,6 +37,8 @@ class Usuario(AbstractUser):
     # Tabela de ligação Usuário/Disciplina: o Django cria a tabela intermediária sozinho
     disciplinas = models.ManyToManyField(Disciplina, blank=True, related_name='usuarios')
     foto = models.ImageField(upload_to='fotos_perfil/', blank=True, null=True)
+    # Tutores que o usuário segue (quem é seguido vê a lista em "seguidores")
+    seguindo = models.ManyToManyField('self', symmetrical=False, blank=True, related_name='seguidores')
 
     def __str__(self):
         return self.nome or self.username
