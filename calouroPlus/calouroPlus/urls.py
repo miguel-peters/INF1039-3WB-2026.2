@@ -62,6 +62,9 @@ urlpatterns = [
     path('perfil/foto/', views.alterar_foto, name='alterar_foto'),
     path('perfil/remover-materia/<int:disciplina_id>/', views.remover_materia, name='remover_materia'),
 
+    # SEGUIR TUTOR
+    path('tutor/<int:tutor_id>/seguir/', views.seguir_tutor, name='seguir_tutor'),
+
     # SAIR
     path('sair/', views.sair, name='sair'),
 
