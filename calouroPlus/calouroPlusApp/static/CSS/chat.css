@@ -1,219 +1,81 @@
-body {
-    background-color: #f6f3eb;
-    color: #1d2b4f;
-    font-family: Arial, sans-serif;
-    margin: 0;
-}
-
-header {
-    background-color: white;
-    border-bottom: 1px solid #ddd;
-    padding: 15px 240px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.logo {
-    font-family: Georgia, serif;
-    font-size: 22px;
-}
-
-nav {
-    display: flex;
-    gap: 10px;
-}
-
-nav a {
-    color: #1d2b4f;
-    text-decoration: none;
-    padding: 8px 12px;
-    border-radius: 6px;
-}
-
-.ativo {
-    background-color: #f6f3eb;
-    font-weight: bold;
-}
-
-.acoes {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.criar-aula {
-    background-color: #d4a72c;
-    color: #1d2b4f;
-    text-decoration: none;
-    border: none;
-    font-weight: bold;
-    padding: 12px 18px;
-    border-radius: 6px;
-}
-
-.acoes img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.inicial {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: #1d2b4f;
-    color: white;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.conteudo {
-    max-width: 670px;
-    margin: 30px auto;
-}
-
-h1 {
-    font-family: Georgia, serif;
-    font-size: 36px;
-}
+/* Lista de conversas (usa base.css) */
 
 .form-busca {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
-}
-
-.busca {
-    width: 100%;
-    padding: 12px;
-    box-sizing: border-box;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: white;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-}
-
-.botao-buscar {
-    background-color: #1d2b4f;
-    color: white;
-    border: none;
-    font-weight: bold;
-    padding: 12px 16px;
-    border-radius: 4px;
-    font-size: 14px;
-}
-
-.abas {
-    display: flex;
-    background-color: #eae6db;
-    padding: 4px;
-    border-radius: 6px;
-    margin-top: 20px;
     margin-bottom: 20px;
 }
 
-.abas a {
-    flex: 1;
-    text-align: center;
-    text-decoration: none;
-    padding: 10px;
-    border-radius: 4px;
-    color: #1d2b4f;
-    font-size: 14px;
+.form-busca .campo-solto {
+    flex: 1 1 240px;
+    width: auto;
 }
 
-.abas .ativa {
-    background-color: white;
-    font-weight: bold;
-}
-
-.caixa-conversa {
-    display: flex;
+.conversa {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 14px;
     align-items: center;
-    gap: 15px;
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 10px;
-    color: inherit;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--linha);
+    color: var(--azul-escuro);
     text-decoration: none;
 }
 
-.avatar-conversa {
+.lista-conversas > .conversa:first-child {
+    border-top: 1px solid var(--linha);
+}
+
+.conversa:hover {
+    background: var(--azul-claro);
+    box-shadow: -12px 0 0 var(--azul-claro), 12px 0 0 var(--azul-claro);
+}
+
+.conversa .avatar {
     width: 46px;
     height: 46px;
-    border-radius: 50%;
-    background-color: #eae6db;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.avatar-conversa img {
-    width: 100%;
-    height: 100%;
     border-radius: 50%;
     object-fit: cover;
 }
 
-.info-conversa {
-    flex: 1;
+.conversa-info p {
+    margin: 0;
 }
 
-.info-conversa p {
-    margin: 0 0 4px;
-    font-size: 14px;
+.conversa-nome {
+    font-weight: 600;
 }
 
-.info-conversa .nome-conversa {
-    font-family: Georgia, serif;
-    font-size: 17px;
-    font-weight: bold;
+.conversa-materia {
+    color: var(--azul-texto);
+    font-size: 0.875rem;
 }
 
-.info-conversa .disciplina-conversa {
-    color: #2f6f62;
-    font-weight: bold;
+.conversa-previa {
+    margin-top: 2px !important;
+    overflow: hidden;
+    color: var(--cinza-azul);
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.horario-conversa {
-    font-size: 13px;
-    color: #6b7280;
+.conversa-hora {
+    align-self: start;
+    color: var(--cinza-azul);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
 }
 
-.vazio {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 30px;
-    text-align: center;
-}
+@media (max-width: 640px) {
+    .conversa {
+        grid-template-columns: 46px minmax(0, 1fr);
+    }
 
-.icone {
-    font-size: 32px;
-}
-
-.vazio h2 {
-    font-family: Georgia, serif;
-}
-
-.vazio p {
-    font-size: 14px;
-    margin-bottom: 25px;
-}
-
-.ver-feed {
-    background-color: #1d2b4f;
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    padding: 12px 16px;
-    border-radius: 4px;
-    display: inline-block;
+    .conversa-hora {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: -8px;
+    }
 }

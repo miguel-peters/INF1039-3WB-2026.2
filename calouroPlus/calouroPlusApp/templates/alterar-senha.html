@@ -5,22 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="{% static 'CSS/alterar-senha.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
 
     <title>Alterar senha | Calouro+</title>
 </head>
-<body>
-    <div class="logo">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-            <path d="M22 10v6"/>
-            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-        </svg>
-        Calouro<span class="mais">+</span>
+<body class="auth">
+    <div class="marca-auth">
+        <img src="{% static 'logo-horizontal.png' %}" alt="Calouro+">
     </div>
 
     <div class="formulario">
-        <h2>Alterar senha</h2>
+        <h1>Alterar senha</h1>
         <p>Digite sua senha atual e depois a nova senha duas vezes.</p>
 
         <form method="post">
@@ -45,8 +41,8 @@
                 {{ form.new_password2.errors }}
             </div>
 
-            <button type="submit">
-                Salvar nova senha <span class="seta">→</span>
+            <button type="submit" class="btn btn-azul btn-largo">
+                Salvar nova senha
             </button>
         </form>
 

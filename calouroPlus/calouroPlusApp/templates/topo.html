@@ -1,0 +1,27 @@
+{% load static %}
+<a href="#conteudo" class="pular">Ir para o conteúdo</a>
+
+<header class="topo">
+    <div class="topo-conteudo">
+        <a href="{% url 'feed' %}" class="marca">
+            <img src="{% static 'logo-horizontal.png' %}" alt="Calouro+">
+        </a>
+
+        <nav aria-label="Principal">
+            <a href="{% url 'feed' %}"{% if ativa == 'feed' %} aria-current="page"{% endif %}>Feed</a>
+            <a href="{% url 'chat' %}"{% if ativa == 'chat' %} aria-current="page"{% endif %}>Conversas</a>
+            <a href="{% url 'minhas_aulas' %}"{% if ativa == 'aulas' %} aria-current="page"{% endif %}>Aulas</a>
+        </nav>
+
+        <div class="acoes">
+            <a href="{% url 'criar_aula' %}" class="btn btn-azul">Criar aula</a>
+            <a href="{% url 'perfil' %}" class="perfil-link" aria-label="Meu perfil">
+                {% if user.foto %}
+                    <img src="{{ user.foto.url }}" alt="">
+                {% else %}
+                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+</header>

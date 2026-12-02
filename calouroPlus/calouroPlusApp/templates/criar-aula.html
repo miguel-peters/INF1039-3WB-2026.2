@@ -5,40 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/criar-aula.css' %}">
 
     <title>Criar aula | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}">Aulas</a>
-        </nav>
-
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
-        </div>
-    </header>
-
-    <div class="conteudo">
+    <main class="pagina pagina-estreita" id="conteudo">
         <form method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
-            <p class="amarelo">📅 NOVA ATIVIDADE ACADÊMICA</p>
-            <h1>{% if editando %}Editar aula{% else %}Criar uma aula{% endif %}</h1>
-            <p class="cinza">Preencha as informações para publicar sua aula e ajudar outros alunos.</p>
+
+            <div class="titulo">
+                <h1>{% if editando %}Editar aula{% else %}Criar uma aula{% endif %}</h1>
+            </div>
+            <p class="subtitulo espaco">Preencha as informações para publicar sua aula e ajudar outros alunos.</p>
 
             <div class="caixa">
                 <div class="campo">
@@ -48,10 +31,7 @@
                 </div>
 
                 <div class="campo">
-                    <div class="rotulo-linha">
-                        <label for="{{ form.descricao.id_for_label }}">Descrição <span class="vermelho">*</span></label>
-                        <span class="limite">máx. 400 caracteres</span>
-                    </div>
+                    <label for="{{ form.descricao.id_for_label }}">Descrição <span class="vermelho">*</span> <span class="ajuda">(máx. 400 caracteres)</span></label>
                     {{ form.descricao }}
                     {{ form.descricao.errors }}
                 </div>
@@ -68,24 +48,24 @@
                     {{ form.duracao.errors }}
                 </div>
 
-                <div class="campo">
-                    <label for="{{ form.preco.id_for_label }}">Preço em R$ <span class="vermelho">*</span></label>
-                    {{ form.preco }}
-                    {{ form.preco.errors }}
-                </div>
-
-                <div class="campo">
-                    <label for="{{ form.quantidade_alunos.id_for_label }}">Qtd. máxima de alunos <span class="vermelho">*</span></label>
-                    {{ form.quantidade_alunos }}
-                    {{ form.quantidade_alunos.errors }}
-                </div>
-
-                <div class="linha">
+                <div class="dupla">
                     <div class="campo">
-                        <label for="{{ form.modo.id_for_label }}">Modo <span class="vermelho">*</span></label>
-                        {{ form.modo }}
-                        {{ form.modo.errors }}
+                        <label for="{{ form.preco.id_for_label }}">Preço em R$ <span class="vermelho">*</span></label>
+                        {{ form.preco }}
+                        {{ form.preco.errors }}
                     </div>
+
+                    <div class="campo">
+                        <label for="{{ form.quantidade_alunos.id_for_label }}">Qtd. máxima de alunos <span class="vermelho">*</span></label>
+                        {{ form.quantidade_alunos }}
+                        {{ form.quantidade_alunos.errors }}
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="{{ form.modo.id_for_label }}">Modo <span class="vermelho">*</span></label>
+                    {{ form.modo }}
+                    {{ form.modo.errors }}
                 </div>
 
                 <div class="campo">
@@ -94,10 +74,12 @@
                     {{ form.local.errors }}
                 </div>
 
-                <button type="submit" class="publicar">{% if editando %}Salvar alterações{% else %}Publicar aula{% endif %}</button>
-                <p class="cancelar"><a href="{% if editando %}{% url 'detalhes_aula' aula.id %}{% else %}{% url 'feed' %}{% endif %}">Cancelar e descartar</a></p>
+                <div class="grupo-botoes">
+                    <button type="submit" class="btn btn-azul">{% if editando %}Salvar alterações{% else %}Publicar aula{% endif %}</button>
+                    <a href="{% if editando %}{% url 'detalhes_aula' aula.id %}{% else %}{% url 'feed' %}{% endif %}" class="btn btn-claro">Cancelar e descartar</a>
+                </div>
             </div>
         </form>
-    </div>
+    </main>
 </body>
 </html>
