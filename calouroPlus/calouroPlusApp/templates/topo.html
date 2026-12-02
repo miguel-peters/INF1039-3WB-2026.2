@@ -15,6 +15,55 @@
 
         <div class="acoes">
             <a href="{% url 'criar_aula' %}" class="btn btn-azul">Criar aula</a>
+            <details class="notificacoes">
+    <summary class="notificacoes-sino" aria-label="Notificações">
+        <svg width="24" height="24" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+        </svg>
+
+        {% if notificacoes_nao_lidas %}
+            <span class="notificacoes-contador">
+                {{ notificacoes_nao_lidas }}
+            </span>
+        {% endif %}
+    </summary>
+
+    <div class="notificacoes-painel">
+        <div class="notificacoes-cabecalho">
+            <h3>Notificações</h3>
+
+            <form method="post" action="{% url 'ler_todas_notificacoes' %}">
+                {% csrf_token %}
+                <button type="submit">Marcar todas como lidas</button>
+            </form>
+        </div>
+
+        <div class="notificacoes-lista">
+            {% for notificacao in notificacoes %}
+                <form method="post" action="{% url 'ler_notificacao' notificacao.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="notificacao-item {% if not notificacao.lida %}nao-lida{% endif %}">
+                        <strong>{{ notificacao.get_tipo_display }}</strong>
+                        <span>{{ notificacao.mensagem }}</span>
+                        <small>Há {{ notificacao.horario|timesince }}</small>
+
+                        {% if not notificacao.lida %}
+                            <span class="notificacao-ponto"></span>
+                        {% endif %}
+                    </button>
+                </form>
+            {% empty %}
+                <p class="notificacoes-vazio">
+                    Você ainda não possui notificações.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+</details>
             <a href="{% url 'perfil' %}" class="perfil-link" aria-label="Meu perfil">
                 {% if user.foto %}
                     <img src="{{ user.foto.url }}" alt="">

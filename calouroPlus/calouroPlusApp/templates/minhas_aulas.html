@@ -41,24 +41,34 @@
             </a>
         </div>
 
-        <form method="GET" action="{% url 'minhas_aulas' %}" class="filtro-aulas">
-            <input type="hidden" name="papel" value="{{ papel_ativo }}">
+        {% if papel_ativo == 'tutor' %}
 
-            <div class="campo">
-                <label for="filtro">Filtrar aulas:</label>
-                <select name="filtro" id="filtro">
-                    <option value="todas" {% if filtro == 'todas' %}selected{% endif %}>Todas as aulas</option>
-                    <option value="proximas" {% if filtro == 'proximas' %}selected{% endif %}>Próximas aulas</option>
-                    <option value="passadas" {% if filtro == 'passadas' %}selected{% endif %}>Aulas passadas</option>
-                </select>
-            </div>
+    <div class="filtro-aulas painel-tutor">
+        <h2>Próximas aulas</h2>
 
-            <button type="submit" class="btn btn-escuro">Filtrar</button>
+        <a href="{% url 'historico_tutor' %}" class="btn btn-claro">
+            Histórico de aulas ({{ total_passadas|default:"0" }})
+        </a>
+    </div>
 
-            {% if papel_ativo == 'tutor' %}
-                <a href="{% url 'historico_tutor' %}" class="btn btn-claro">Histórico de aulas ({{ total_passadas|default:"0" }})</a>
-            {% endif %}
-        </form>
+{% else %}
+
+    <form method="GET" action="{% url 'minhas_aulas' %}" class="filtro-aulas">
+        <input type="hidden" name="papel" value="{{ papel_ativo }}">
+
+        <div class="campo">
+            <label for="filtro">Filtrar aulas:</label>
+            <select name="filtro" id="filtro">
+                <option value="todas" {% if filtro == 'todas' %}selected{% endif %}>Todas as aulas</option>
+                <option value="proximas" {% if filtro == 'proximas' %}selected{% endif %}>Próximas aulas</option>
+                <option value="passadas" {% if filtro == 'passadas' %}selected{% endif %}>Aulas passadas</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-escuro">Filtrar</button>
+    </form>
+
+{% endif %}
 
         <section aria-label="Aulas">
             {% for aula in aulas %}
@@ -89,11 +99,17 @@
                 </div>
             </article>
             {% empty %}
-            <div class="vazio">
-                <h2>Nenhuma aula encontrada.</h2>
-                <p>Se inscreva em uma aula no Feed para ela aparecer aqui.</p>
-                <a href="{% url 'feed' %}" class="btn btn-escuro">Ver o Feed</a>
-            </div>
+    <div class="vazio">
+        {% if papel_ativo == 'tutor' %}
+            <h2>Nenhuma aula próxima.</h2>
+            <p>Crie uma aula para disponibilizá-la aos alunos.</p>
+            <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+        {% else %}
+            <h2>Nenhuma aula encontrada.</h2>
+            <p>Se inscreva em uma aula no Feed para ela aparecer aqui.</p>
+            <a href="{% url 'feed' %}" class="btn btn-escuro">Ver o Feed</a>
+        {% endif %}
+    </div>
             {% endfor %}
         </section>
     </main>

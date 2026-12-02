@@ -16,3 +16,7 @@ admin.site.register(Disciplina)
 admin.site.register(Aula)
 admin.site.register(Chat)
 admin.site.register(Mensagem)
+
+from .models import Notificacao
+
+admin.site.register(Notificacao)
