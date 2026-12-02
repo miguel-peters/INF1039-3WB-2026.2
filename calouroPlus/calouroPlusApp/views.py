@@ -17,7 +17,7 @@ from django.urls import reverse
 
 # ARQUIVOS DO PROJETO
 from .forms import LoginForm, FiltroAulaForm, AulaForm, CompletarCadastroForm
-from .models import Aula, Usuario, Chat, Papel, Curso, Disciplina, Mensagem
+from .models import Aula, Usuario, Chat, Papel, Curso, Disciplina, Mensagem, Notificacao
 
 # LOGIN
 
@@ -44,6 +44,16 @@ def login_view(request):
 
     return render(request, 'login.html', {'form': form})
 
+
+# GERAR NOTIFICAÇÕES
+
+def criar_notificacao(destinatario, tipo, mensagem, link=''):
+    Notificacao.objects.create(
+        destinatario=destinatario,
+        tipo=tipo,
+        mensagem=mensagem,
+        link=link
+    )
 
 # NORMALIZAÇÃO DE TEXTO
 
@@ -126,6 +136,14 @@ def inscrever(request, id):
         messages.error(request, "Essa aula não tem mais vagas.")
     else:
         aula.alunos.add(request.user)
+
+        criar_notificacao(
+            destinatario=aula.tutor,
+            tipo=Notificacao.Tipo.INSCRICAO,
+            mensagem=f"{request.user.nome or 'Um aluno'} se inscreveu na sua aula de {aula.disciplina.nome}.",
+            link=reverse('detalhes_aula', args=[aula.id])
+        )
+
         messages.success(request, "Inscrição feita com sucesso!")
 
     return redirect('feed')
@@ -155,7 +173,11 @@ def minhas_aulas(request):
 
     filtro = request.GET.get('filtro', 'todas')
 
-    if filtro == 'proximas':
+    if papel == 'tutor':
+        filtro = 'proximas'
+        aulas = aulas.filter(horario__gte=agora)
+
+    elif filtro == 'proximas':
         aulas = aulas.filter(horario__gte=agora)
 
     elif filtro == 'passadas':
@@ -206,9 +228,15 @@ def detalhes_aula(request, aula_id):
 
     aula_passada = aula.horario < timezone.now()
 
+    e_tutor = aula.tutor == request.user
+
+    alunos_inscritos = aula.alunos.all().order_by('nome') if e_tutor else []
+
     contexto = {
         'aula': aula,
         'aula_passada': aula_passada,
+        'e_tutor': e_tutor,
+        'alunos_inscritos': alunos_inscritos,
     }
 
     return render(request, 'detalhes_aula.html', contexto)
@@ -236,6 +264,13 @@ def desinscrever_aula(request, aula_id):
         )
 
     aula.alunos.remove(request.user)
+
+    criar_notificacao(
+        destinatario=aula.tutor,
+        tipo=Notificacao.Tipo.CANCELAMENTO,
+        mensagem=f"{request.user.nome or 'Um aluno'} cancelou a inscrição na sua aula de {aula.disciplina.nome}.",
+        link=reverse('detalhes_aula', args=[aula.id])
+    )
 
     return redirect(
         f"{reverse('minhas_aulas')}?papel=aluno"
@@ -336,6 +371,11 @@ def seguir_tutor(request, tutor_id):
         messages.success(request, f"Você deixou de seguir {nome}.")
     else:
         request.user.seguindo.add(tutor)
+        criar_notificacao(
+            destinatario=tutor,
+            tipo=Notificacao.Tipo.SEGUIDOR,
+            mensagem=f"{request.user.nome or 'Um usuário'} começou a seguir você."
+        )
         messages.success(request, f"Agora você segue {nome}!")
 
     voltar = request.POST.get('voltar', '')
@@ -566,6 +606,8 @@ def participa_da_aula(usuario, aula):
     e_aluno = aula.alunos.filter(id=usuario.id).exists()
     return e_tutor or e_aluno
 
+#FUNÇÃO CONVERSAS
+
 @login_required
 def conversas(request, aula_id, usuario_id):
     eu = request.user
@@ -590,11 +632,20 @@ def conversas(request, aula_id, usuario_id):
                 mensagem=texto,
             )
 
+            criar_notificacao(
+                    destinatario=outro,
+                    tipo=Notificacao.Tipo.MENSAGEM,
+                    mensagem=f"{eu.nome or 'Um usuário'} enviou uma mensagem.",
+                    link=reverse('conversas', args=[aula.id, eu.id])
+                )
+
     return render(request, 'conversas.html', {
         'mensagens': mensagens,
         'outro': outro,
         'aula': aula,
     })
+
+#FUNÇÃO EDITAR AULAS
 
 @login_required
 def editar_aula(request, aula_id):
@@ -619,6 +670,13 @@ def editar_aula(request, aula_id):
 
     if request.method == 'POST' and form.is_valid():
         form.save()
+        for aluno in aula.alunos.all():
+            criar_notificacao(
+                destinatario=aluno,
+                tipo=Notificacao.Tipo.ALTERACAO,
+                mensagem=f"A sua aula de {aula.disciplina.nome} foi atualizada.",
+                link=reverse('detalhes_aula', args=[aula.id])
+            )
         return redirect(
             f"{reverse('minhas_aulas')}?papel=tutor"
         )
@@ -628,6 +686,8 @@ def editar_aula(request, aula_id):
         'criar-aula.html',
         {'form': form, 'aula': aula, 'editando': True}
     )
+
+#FUNÇÃO EXCLUIR AULA
 
 @login_required
 @require_POST
@@ -645,9 +705,43 @@ def excluir_aula(request, aula_id):
         )
         return redirect('historico_tutor')
 
+    for aluno in aula.alunos.all():
+        criar_notificacao(
+            destinatario=aluno,
+            tipo=Notificacao.Tipo.EXCLUSAO,
+            mensagem=f"A sua aula de {aula.disciplina.nome} foi cancelada.",
+            link=reverse('minhas_aulas')
+        )
     aula.delete()
 
     return redirect(
         f"{reverse('minhas_aulas')}?papel=tutor"
     )
 
+#MARCAR NOTIFICAÇÃO INDIVIDUAL COMO LIDA
+
+@login_required
+@require_POST
+def ler_notificacao(request, notificacao_id):
+    notificacao = get_object_or_404(
+        Notificacao,
+        id=notificacao_id,
+        destinatario=request.user
+    )
+
+    notificacao.lida = True
+    notificacao.save()
+
+    return redirect(notificacao.link or 'feed')
+
+#MARCAR TODAS AS NOTIFICAÇÕES COMO LIDA
+
+@login_required
+@require_POST
+def ler_todas_notificacoes(request):
+    Notificacao.objects.filter(
+        destinatario=request.user,
+        lida=False
+    ).update(lida=True)
+
+    return redirect('feed')

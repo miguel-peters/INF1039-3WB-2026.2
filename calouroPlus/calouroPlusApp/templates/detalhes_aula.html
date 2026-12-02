@@ -84,6 +84,38 @@
                 </div>
             </dl>
 
+                        {% if e_tutor %}
+                <section class="alunos-inscritos">
+                    <h3>Alunos inscritos ({{ alunos_inscritos|length }})</h3>
+
+                    <ul class="lista-alunos">
+                        {% for aluno in alunos_inscritos %}
+                            <li class="aluno-inscrito">
+
+                                {% if aluno.foto %}
+                                    <img class="aluno-avatar"
+                                         src="{{ aluno.foto.url }}"
+                                         alt="">
+                                {% else %}
+                                    <span class="aluno-avatar">
+                                        {{ aluno.nome|default:"Aluno"|first|upper }}
+                                    </span>
+                                {% endif %}
+
+                                <span class="aluno-nome">
+                                    {{ aluno.nome|default:"Aluno" }}
+                                </span>
+
+                            </li>
+                        {% empty %}
+                            <li class="sem-inscritos">
+                                Nenhum aluno inscrito nesta aula.
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
             <div class="grupo-botoes acoes-aula">
                 {% if aula_passada %}
                     {% if aula.tutor == user %}

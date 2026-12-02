@@ -123,3 +123,31 @@ class Mensagem(models.Model):
 
     def __str__(self):
         return f'{self.usuario_from} → {self.usuario_to}: {self.mensagem[:30]}'
+
+class Notificacao(models.Model):
+
+    class Tipo(models.TextChoices):
+        INSCRICAO = 'inscricao', 'Nova inscrição'
+        CANCELAMENTO = 'cancelamento', 'Inscrição cancelada'
+        MENSAGEM = 'mensagem', 'Nova mensagem'
+        ALTERACAO = 'alteracao', 'Aula atualizada'
+        EXCLUSAO = 'exclusao', 'Aula excluída'
+        SEGUIDOR = 'seguidor', 'Novo seguidor'
+
+    destinatario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notificacoes'
+    )
+
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    mensagem = models.TextField()
+    lida = models.BooleanField(default=False)
+    horario = models.DateTimeField(auto_now_add=True)
+    link = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ['-horario']
+
+    def __str__(self):
+        return self.mensagem

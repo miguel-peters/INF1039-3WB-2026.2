@@ -101,5 +101,9 @@ urlpatterns = [
 
     # CHAT
     path('chat/', views.chat, name='chat'),
+
+    # NOTIFICAÇÕES
+    path('notificacoes/<int:notificacao_id>/ler/', views.ler_notificacao, name='ler_notificacao'),
+    path('notificacoes/ler-todas/', views.ler_todas_notificacoes, name='ler_todas_notificacoes'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
