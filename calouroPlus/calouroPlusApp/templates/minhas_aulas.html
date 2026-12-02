@@ -5,182 +5,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/minhas_aulas.css' %}">
 
     <title>Minhas Aulas | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='aulas' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}" class="ativo">Aulas</a>
-        </nav>
+    <main class="pagina" id="conteudo">
+        {% if messages %}
+        <div class="avisos" role="status">
+            {% for mensagem in messages %}
+                <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
 
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
+        <div class="titulo">
+            <h1>Minhas aulas</h1>
+            <p class="contagem">{{ total_proximas|default:"0" }} próxima{{ total_proximas|default:0|pluralize }} · {{ total_passadas|default:"0" }} passada{{ total_passadas|default:0|pluralize }}</p>
+        </div>
+
+        <div class="abas" role="group" aria-label="Meu vínculo com a aula">
+            <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro={{ filtro }}"
+               class="aba"
+               {% if papel_ativo == 'aluno' %}aria-current="true"{% endif %}>
+                Como aluno
+            </a>
+
+            <a href="{% url 'minhas_aulas' %}?papel=tutor&amp;filtro={{ filtro }}"
+               class="aba"
+               {% if papel_ativo == 'tutor' %}aria-current="true"{% endif %}>
+                Como tutor
             </a>
         </div>
-    </header>
-
-    <div class="conteudo">
-
-        <!-- TÍTULO -->
-
-        <div class="titulo-pagina">
-            <div>
-                <p class="semestre">2026.1 • PUC-Rio</p>
-                <h1>Minhas aulas</h1>
-            </div>
-
-            <span class="icones-header">📅</span>
-        </div>
-
-        <!-- FILTRO DE AULAS -->
-
-        <div class="abas-aulas" role="group" aria-label="Meu vínculo com a aula">
-    <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro={{ filtro }}"
-       class="aba-aulas{% if papel_ativo == 'aluno' %} aba-aulas--ativa{% endif %}"
-       {% if papel_ativo == 'aluno' %}aria-current="true"{% endif %}>
-        Como aluno
-    </a>
-
-    <a href="{% url 'minhas_aulas' %}?papel=tutor&amp;filtro={{ filtro }}"
-       class="aba-aulas{% if papel_ativo == 'tutor' %} aba-aulas--ativa{% endif %}"
-       {% if papel_ativo == 'tutor' %}aria-current="true"{% endif %}>
-        Como tutor
-    </a>
-    </div>
 
         <form method="GET" action="{% url 'minhas_aulas' %}" class="filtro-aulas">
             <input type="hidden" name="papel" value="{{ papel_ativo }}">
 
-            <label for="filtro">Filtrar aulas:</label>
+            <div class="campo">
+                <label for="filtro">Filtrar aulas:</label>
+                <select name="filtro" id="filtro">
+                    <option value="todas" {% if filtro == 'todas' %}selected{% endif %}>Todas as aulas</option>
+                    <option value="proximas" {% if filtro == 'proximas' %}selected{% endif %}>Próximas aulas</option>
+                    <option value="passadas" {% if filtro == 'passadas' %}selected{% endif %}>Aulas passadas</option>
+                </select>
+            </div>
 
-            <select name="filtro" id="filtro">
-                <option value="todas"
-                    {% if filtro == 'todas' %}selected{% endif %}>
-                    Todas as aulas
-                </option>
+            <button type="submit" class="btn btn-escuro">Filtrar</button>
 
-                <option value="proximas"
-                    {% if filtro == 'proximas' %}selected{% endif %}>
-                    Próximas aulas
-                </option>
-
-                <option value="passadas"
-                    {% if filtro == 'passadas' %}selected{% endif %}>
-                    Aulas passadas
-                </option>
-            </select>
-
-            <button type="submit" class="botao">Filtrar</button>
+            {% if papel_ativo == 'tutor' %}
+                <a href="{% url 'historico_tutor' %}" class="btn btn-claro">Histórico de aulas ({{ total_passadas|default:"0" }})</a>
+            {% endif %}
         </form>
 
-        <!-- RESUMO DAS AULAS -->
-
-        <div class="resumo-aulas">
-            <div class="caixa-resumo">
-                <p>Próximas aulas</p>
-                <span class="numero">{{ total_proximas|default:"0" }}</span>
-            </div>
-
-            
-            {% if papel_ativo == 'tutor' %}
-                <a href="{% url 'historico_tutor' %}"
-                    class="caixa-resumo link-resumo">
-                        <p>Aulas passadas</p>
-                <span class="numero">{{ total_passadas|default:"0" }}</span>
-                </a>
-            {% else %}
-            <div class="caixa-resumo">
-                <p>Aulas passadas</p>
-                    <span class="numero">{{ total_passadas|default:"0" }}</span>
-            </div>
-            {% endif %}
-
-        </div>
-
-        <div class="caixa resumo-agendadas">
-            <div>
-                <h2>{{ total_proximas|default:"0" }} aulas agendadas</h2>
-                <p class="cinza">Confira suas próximas sessões.</p>
-            </div>
-
-            <span class="etiqueta">Minhas aulas</span>
-        </div>
-
-        <!-- LISTA DE AULAS -->
-
-        {% for aula in aulas %}
-
-            <div class="caixa card-aula">
-
-                <div class="perfil-duracao">
-
-                    <div class="perfil">
-                        <img src="{% static 'rogeria.jpg' %}" alt="Foto do tutor">
-
-                        <div>
-                            <p class="nome">{{ aula.tutor.nome|default:aula.tutor.username }}</p>
-                            <p class="agendada">Aula agendada</p>
-                            <p class="cinza">📅 {{ aula.horario|date:"d/m" }} • {{ aula.horario|date:"H:i" }}</p>
-                        </div>
-                    </div>
-
-                    <span class="etiqueta">60 min</span>
-
+        <section aria-label="Aulas">
+            {% for aula in aulas %}
+            <article class="aula">
+                <div class="quando">
+                    <strong>{{ aula.horario|date:"H:i" }}</strong>
+                    <span>{{ aula.horario|date:"d/m" }}</span>
                 </div>
 
-                <div class="materia-local-tipo">
-
-                    <div>
-                        <h2>{{ aula.disciplina.nome }}</h2>
-                        <p class="cinza">{{ aula.local }}</p>
-                    </div>
-
-                    <span class="etiqueta">{{ aula.get_modo_display }}</span>
-
+                <div class="aula-corpo">
+                    <h2>{{ aula.disciplina.nome }}</h2>
+                    <p class="texto-suave">com {{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                    <p class="marcas">
+                        <span class="chip{% if aula.modo == 'online' %} chip-online{% endif %}">{{ aula.get_modo_display }}</span>
+                        {% if aula.local %}<span>{{ aula.local }}</span>{% endif %}
+                    </p>
                 </div>
 
-                <!-- CONVERSAR E DETALHES -->
+                <div class="aula-acoes">
+                    <a href="{% url 'detalhes_aula' aula.id %}" class="btn btn-escuro">Ver detalhes</a>
 
-                <div class="conversar-detalhes">
-                    <span class="conversar">💬 Conversar</span>
-
-                    <a href="{% url 'detalhes_aula' aula.id %}" class="botao">Ver detalhes</a>
+                    {% if aula.tutor != user %}
+                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-perigo">Desinscrever-se</button>
+                    </form>
+                    {% endif %}
                 </div>
-
-                <!-- DESINSCREVER-SE -->
-
-                <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
-                    {% csrf_token %}
-
-                    <button type="submit" class="botao-desinscrever">Desinscrever-se</button>
-                </form>
-
-            </div>
-
-        {% empty %}
-
+            </article>
+            {% empty %}
             <div class="vazio">
-                <span class="icone">📖</span>
                 <h2>Nenhuma aula encontrada.</h2>
                 <p>Se inscreva em uma aula no Feed para ela aparecer aqui.</p>
-                <a href="{% url 'feed' %}" class="botao">Ver o Feed</a>
+                <a href="{% url 'feed' %}" class="btn btn-escuro">Ver o Feed</a>
             </div>
-
-        {% endfor %}
-
-    </div>
+            {% endfor %}
+        </section>
+    </main>
 </body>
 </html>

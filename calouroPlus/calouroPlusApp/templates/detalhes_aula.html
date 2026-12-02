@@ -5,172 +5,88 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/minhas_aulas.css' %}">
 
     <title>Detalhes da Aula | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='aulas' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}" class="ativo">Aulas</a>
-        </nav>
-
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
-        </div>
-    </header>
-
-    <div class="conteudo">
-
-        <div class="titulo-pagina">
-            <div>
-                <p class="semestre">PUC-Rio • Calouro+</p>
-                <h1>Detalhes da Aula</h1>
-            </div>
-
-            <span class="icones-header">📅</span>
+    <main class="pagina pagina-estreita" id="conteudo">
+        <div class="titulo">
+            <h1>Detalhes da aula</h1>
         </div>
 
-        <!-- CARD DE DETALHES -->
-
-        <div class="caixa">
-
+        <section class="caixa">
             <div class="cabecalho-detalhes">
-                <div>
-                    <p class="semestre">Informações da aula</p>
-                    <h2>{{ aula.disciplina.nome }}</h2>
-                </div>
-
-                <span class="etiqueta">{{ aula.get_modo_display }}</span>
+                <h2>{{ aula.disciplina.nome }}</h2>
+                <span class="chip{% if aula.modo == 'online' %} chip-online{% endif %}">{{ aula.get_modo_display }}</span>
             </div>
 
-            <!-- INFORMAÇÕES DO DJANGO ADMIN -->
-
-            <div class="item-detalhe">
-                <span class="icone-item">👤</span>
+            <dl class="detalhes">
                 <div>
-                    <p class="rotulo">Tutor</p>
-                    <p>{{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                    <dt>Tutor</dt>
+                    <dd>{{ aula.tutor.nome|default:aula.tutor.username }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">📚</span>
                 <div>
-                    <p class="rotulo">Disciplina</p>
-                    <p>{{ aula.disciplina.nome }}</p>
+                    <dt>Disciplina</dt>
+                    <dd>{{ aula.disciplina.nome }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">📅</span>
                 <div>
-                    <p class="rotulo">Data</p>
-                    <p>{{ aula.horario|date:"d/m/Y" }}</p>
+                    <dt>Data</dt>
+                    <dd>{{ aula.horario|date:"d/m/Y" }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">🕐</span>
                 <div>
-                    <p class="rotulo">Horário</p>
-                    <p>{{ aula.horario|date:"H:i" }}</p>
+                    <dt>Horário</dt>
+                    <dd>{{ aula.horario|date:"H:i" }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">📍</span>
                 <div>
-                    <p class="rotulo">Local</p>
-                    <p>{{ aula.local|default:"Não informado" }}</p>
+                    <dt>Local</dt>
+                    <dd>{{ aula.local|default:"Não informado" }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">💻</span>
                 <div>
-                    <p class="rotulo">Modalidade</p>
-                    <p>{{ aula.get_modo_display }}</p>
+                    <dt>Modalidade</dt>
+                    <dd>{{ aula.get_modo_display }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">💲</span>
                 <div>
-                    <p class="rotulo">Preço</p>
-                    <p>R$ {{ aula.preco|floatformat:2 }}</p>
+                    <dt>Preço</dt>
+                    <dd>R$ {{ aula.preco|floatformat:2 }}</dd>
                 </div>
-            </div>
-
-            <div class="item-detalhe">
-                <span class="icone-item">👥</span>
                 <div>
-                    <p class="rotulo">Vagas restantes</p>
-                    <p>{{ aula.vagas_restantes }}</p>
+                    <dt>Vagas restantes</dt>
+                    <dd>{{ aula.vagas_restantes }}</dd>
                 </div>
+            </dl>
+
+            <div class="grupo-botoes acoes-aula">
+                {% if aula_passada %}
+                    {% if aula.tutor == user %}
+                        <a href="{% url 'historico_tutor' %}" class="btn btn-claro">Voltar ao histórico</a>
+                    {% else %}
+                        <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro=passadas" class="btn btn-claro">Voltar para minhas aulas</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'minhas_aulas' %}{% if aula.tutor == user %}?papel=tutor{% endif %}" class="btn btn-claro">Voltar</a>
+
+                    {% if aula.tutor == user %}
+                        <a href="{% url 'editar_aula' aula.id %}" class="btn btn-escuro">Editar aula</a>
+
+                        <form method="POST"
+                              action="{% url 'excluir_aula' aula.id %}"
+                              onsubmit="return confirm('Excluir esta aula? Isso não pode ser desfeito.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-perigo">Excluir aula</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-perigo">Desinscrever-se</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
             </div>
-
-<!-- BOTÕES -->
-<div class="acoes-aula">
-
-    {% if aula_passada %}
-        {% if aula.tutor == user %}
-    <a href="{% url 'historico_tutor' %}" class="botao-claro">
-        ← Voltar ao histórico
-    </a>
-{% else %}
-    <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro=passadas"
-       class="botao-claro">
-        ← Voltar para minhas aulas
-    </a>
-{% endif %}
-    {% else %}
-        <a href="{% url 'minhas_aulas' %}{% if aula.tutor == user %}?papel=tutor{% endif %}"
-           class="botao-claro">
-            ← Voltar
-        </a>
-
-        {% if aula.tutor == user %}
-            <a href="{% url 'editar_aula' aula.id %}"
-               class="botao-claro">
-                Editar aula
-            </a>
-
-            <form method="POST"
-                  action="{% url 'excluir_aula' aula.id %}"
-                  onsubmit="return confirm('Excluir esta aula? Isso não pode ser desfeito.');">
-                {% csrf_token %}
-                <button type="submit" class="botao-desinscrever">
-                    Excluir aula
-                </button>
-            </form>
-        {% else %}
-            <form method="POST"
-                  action="{% url 'desinscrever_aula' aula.id %}">
-                {% csrf_token %}
-                <button type="submit" class="botao-desinscrever">
-                    Desinscrever-se
-                </button>
-            </form>
-        {% endif %}
-    {% endif %}
-
-</div>
-
-        </div>
-
-    </div>
+        </section>
+    </main>
 </body>
 </html>

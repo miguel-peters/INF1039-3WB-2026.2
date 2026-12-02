@@ -1,0 +1,472 @@
+/* =========================================================
+   Calouro+ · base visual compartilhada por todas as telas
+   Fonte: Lexend (arquivo local em static/fonts)
+   Para trocar a paleta inteira, basta mexer nas variáveis de :root.
+   ========================================================= */
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/lexend-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --branco: #ffffff;
+    --azul-escuro: #1d2b4f;   /* cor principal: textos, botão escuro */
+    --azul: #7f9cf0;          /* destaque: botão principal, marcadores */
+    --azul-texto: #2a4797;    /* azul legível sobre fundo claro */
+    --azul-claro: #e6ecf8;    /* fundos suaves */
+    --cinza-azul: #4f5b7a;    /* texto secundário */
+    --linha: #d3dcf0;         /* divisores */
+    --campo: #8390b0;         /* contorno de campos e botões claros */
+    --erro: #a8201a;
+    --erro-fundo: #fdeae8;
+    --erro-texto: #7a1712;
+
+    --fonte: "Lexend", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--branco);
+    color: var(--azul-escuro);
+    font-family: var(--fonte);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.01em;
+}
+
+a {
+    color: var(--azul-texto);
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul-escuro);
+    outline-offset: 2px;
+}
+
+.pular {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 20;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--azul-escuro);
+    color: #fff;
+}
+
+.pular:focus {
+    top: 12px;
+}
+
+/* ===== Botões ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-azul {
+    background: var(--azul);
+    color: var(--azul-escuro);
+}
+
+.btn-azul:hover {
+    background: #6c8bea;
+}
+
+.btn-escuro {
+    background: var(--azul-escuro);
+    color: #fff;
+}
+
+.btn-escuro:hover {
+    background: #2a3e75;
+}
+
+.btn-claro {
+    background: var(--branco);
+    color: var(--azul-escuro);
+    box-shadow: inset 0 0 0 1.5px var(--campo);
+}
+
+.btn-claro:hover {
+    background: var(--azul-claro);
+}
+
+.btn-perigo {
+    background: var(--branco);
+    color: var(--erro);
+    box-shadow: inset 0 0 0 1.5px var(--erro);
+}
+
+.btn-perigo:hover {
+    background: var(--erro-fundo);
+}
+
+.btn-largo {
+    width: 100%;
+    padding: 14px 18px;
+}
+
+/* ===== Topo (menu) ===== */
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--branco);
+    border-bottom: 1px solid var(--linha);
+}
+
+.topo-conteudo {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 10px clamp(16px, 4vw, 24px);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.marca img {
+    display: block;
+    height: 34px;
+    width: auto;
+}
+
+.topo nav {
+    display: flex;
+    gap: 6px;
+}
+
+.topo nav a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--azul-escuro);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.topo nav a:hover {
+    background: var(--azul-claro);
+}
+
+.topo nav a[aria-current="page"] {
+    background: var(--azul-escuro);
+    color: #fff;
+}
+
+.acoes {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.perfil-link {
+    display: block;
+    border-radius: 50%;
+    text-decoration: none;
+}
+
+.perfil-link img,
+.inicial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.inicial {
+    background: var(--azul-claro);
+    box-shadow: inset 0 0 0 1.5px var(--azul-texto);
+    color: var(--azul-texto);
+    font-weight: 700;
+}
+
+/* ===== Página ===== */
+.pagina {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 40px) clamp(16px, 4vw, 24px) 72px;
+}
+
+.pagina-estreita {
+    max-width: 720px;
+}
+
+.titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 20px;
+}
+
+.titulo h1,
+.pagina h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.titulo h1 {
+    margin: 0;
+}
+
+.subtitulo,
+.contagem {
+    margin: 0;
+    color: var(--cinza-azul);
+}
+
+.titulo + .subtitulo {
+    margin-top: -8px;
+}
+
+.voltar-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.voltar-link:hover {
+    text-decoration: underline;
+}
+
+/* ===== Avisos (mensagens do Django) ===== */
+.avisos {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.aviso {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.aviso-success {
+    background: var(--azul-claro);
+    box-shadow: inset 4px 0 0 var(--azul);
+}
+
+.aviso-error {
+    background: var(--erro-fundo);
+    color: var(--erro-texto);
+    box-shadow: inset 4px 0 0 var(--erro);
+}
+
+.aviso-warning,
+.aviso-info,
+.aviso-debug {
+    background: #eef1f8;
+    box-shadow: inset 4px 0 0 var(--campo);
+}
+
+/* ===== Abas (pílulas de troca de página) ===== */
+.abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+}
+
+.aba {
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--campo);
+    color: var(--azul-escuro);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.aba:hover {
+    background: var(--azul-claro);
+}
+
+.aba[aria-current="true"],
+.aba[aria-current="page"] {
+    background: var(--azul-escuro);
+    box-shadow: none;
+    color: #fff;
+}
+
+/* ===== Campos de formulário ===== */
+.campo {
+    margin-bottom: 18px;
+}
+
+.campo label,
+.rotulo-campo {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.campo input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.campo select,
+.campo textarea,
+.campo-solto {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--campo);
+    border-radius: 12px;
+    background: var(--branco);
+    color: var(--azul-escuro);
+    font-family: var(--fonte);
+    font-size: 1rem;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.campo-solto:focus {
+    border-color: var(--azul-escuro);
+}
+
+.campo input::placeholder {
+    color: var(--cinza-azul);
+    opacity: 0.8;
+}
+
+.vermelho {
+    color: var(--erro);
+}
+
+.errorlist {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--erro-texto);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.ajuda,
+.campo ul:not(.errorlist) {
+    color: var(--cinza-azul);
+    font-size: 0.85rem;
+}
+
+/* ===== Caixa de conteúdo ===== */
+.caixa {
+    margin-bottom: 20px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--linha);
+    border-radius: 20px;
+    background: var(--branco);
+}
+
+.caixa h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.suave {
+    background: var(--azul-claro);
+    border-color: transparent;
+}
+
+.texto-suave {
+    color: var(--cinza-azul);
+}
+
+/* ===== Nenhum resultado ===== */
+.vazio {
+    padding: 32px 24px;
+    border-radius: 20px;
+    background: var(--azul-claro);
+}
+
+.vazio h2 {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.vazio p {
+    max-width: 46ch;
+    margin: 0 0 20px;
+    color: var(--cinza-azul);
+}
+
+.grupo-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.grupo-botoes form {
+    margin: 0;
+}
+
+/* ===== Chip ===== */
+.chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--azul-claro);
+    color: var(--azul-texto);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.chip-online {
+    background: var(--azul-escuro);
+    color: #fff;
+}
+
+/* ===== Celular ===== */
+@media (max-width: 640px) {
+    .topo-conteudo {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+    .topo nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .topo nav a {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}

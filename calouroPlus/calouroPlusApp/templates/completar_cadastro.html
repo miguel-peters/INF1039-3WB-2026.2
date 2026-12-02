@@ -7,29 +7,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Completar cadastro | Calouro+</title>
 
-    <link rel="stylesheet" href="{% static 'CSS/completar_cadastro.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
 </head>
-<body>
+<body class="auth">
 
-    <div class="logo">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-            <path d="M22 10v6"/>
-            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-        </svg>
-        Calouro<span class="mais">+</span>
+    <div class="marca-auth">
+        <img src="{% static 'logo-horizontal.png' %}" alt="Calouro+">
     </div>
 
     <div class="formulario">
-        <h2>Quase lá</h2>
+        <h1>Quase lá</h1>
         <p>Conte um pouco sobre você para começar a usar o Calouro+.</p>
 
         <form method="POST" id="form-cadastro">
             {% csrf_token %}
 
             {% if erros %}
-            <div role="alert">
-                <ul>
+            <div role="alert" class="aviso aviso-error">
+                <ul class="lista-erros">
                 {% for erro in erros %}
                     <li>{{ erro }}</li>
                 {% endfor %}
@@ -37,52 +33,58 @@
             </div>
             {% endif %}
 
-            <label for="nome">Nome completo</label>
-            <input
-                type="text"
-                id="nome"
-                name="nome"
-                placeholder="Como você se chama?"
-                required
-            >
-
-            <label for="curso">Curso</label>
-
-            <div class="campo-autocomplete">
+            <div class="campo">
+                <label for="nome">Nome completo</label>
                 <input
                     type="text"
-                    id="curso"
-                    name="curso"
-                    placeholder="Digite seu curso"
-                    maxlength="50"
-                    autocomplete="off"
+                    id="nome"
+                    name="nome"
+                    placeholder="Como você se chama?"
                     required
                 >
-
-                <div
-                    id="sugestoes-cursos"
-                    class="lista-sugestoes"
-                ></div>
             </div>
 
-            <label for="materia-input">
-                Matérias de interesse
-            </label>
+            <div class="campo">
+                <label for="curso">Curso</label>
 
-            <div id="materias-selecionadas" class="materias-selecionadas"></div>
+                <div class="campo-autocomplete">
+                    <input
+                        type="text"
+                        id="curso"
+                        name="curso"
+                        placeholder="Digite seu curso"
+                        maxlength="50"
+                        autocomplete="off"
+                        required
+                    >
 
-            <div class="campo-autocomplete">
-                <input
-                    type="text"
-                    id="materia-input"
-                    placeholder="Digite uma matéria"
-                    autocomplete="off"
-                >
+                    <div
+                        id="sugestoes-cursos"
+                        class="lista-sugestoes"
+                    ></div>
+                </div>
+            </div>
 
-                <div
-                    id="sugestoes-materias"
-                    class="lista-sugestoes"
-                ></div>
+            <div class="campo">
+                <label for="materia-input">
+                    Matérias de interesse
+                </label>
+
+                <div id="materias-selecionadas" class="materias-selecionadas"></div>
+
+                <div class="campo-autocomplete">
+                    <input
+                        type="text"
+                        id="materia-input"
+                        placeholder="Digite uma matéria"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="sugestoes-materias"
+                        class="lista-sugestoes"
+                    ></div>
+                </div>
             </div>
 
             <input
@@ -91,7 +93,7 @@
                 name="materias"
             >
 
-            <button type="submit">
+            <button type="submit" class="btn btn-azul btn-largo">
                 Concluir e ver o feed
             </button>
         </form>

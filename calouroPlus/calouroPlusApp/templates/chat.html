@@ -5,35 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/chat.css' %}">
 
     <title>Conversas | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='chat' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}" class="ativo">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}">Aulas</a>
-        </nav>
-
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
+    <main class="pagina" id="conteudo">
+        <div class="titulo">
+            <h1>Conversas</h1>
         </div>
-    </header>
-
-    <div class="conteudo">
-        <h1>Conversas</h1>
 
         <form method="GET" class="form-busca">
             <input type="hidden" name="papel" value="{{ papel_ativo }}">
@@ -41,64 +24,52 @@
             <input
                 type="search"
                 name="busca"
-                class="busca"
+                class="campo-solto"
+                aria-label="Pesquisar conversas"
                 placeholder="Pesquisar por nome ou matéria"
                 value="{{ busca }}"
             >
 
-            <button type="submit" class="botao-buscar">Buscar</button>
+            <button type="submit" class="btn btn-escuro">Buscar</button>
         </form>
 
         <div class="abas">
             <a href="?papel=aluno&busca={{ busca|urlencode }}"
-               class="{% if papel_ativo == 'aluno' %}ativa{% endif %}">
+               class="aba"{% if papel_ativo == 'aluno' %} aria-current="true"{% endif %}>
                 Como aluno
             </a>
 
             <a href="?papel=tutor&busca={{ busca|urlencode }}"
-               class="{% if papel_ativo == 'tutor' %}ativa{% endif %}">
+               class="aba"{% if papel_ativo == 'tutor' %} aria-current="true"{% endif %}>
                 Como tutor
             </a>
         </div>
 
         <div class="lista-conversas" id="lista-conversas">
             {% for conversa in conversas %}
-                <a class="caixa-conversa" href="{% url 'conversas' conversa.aula_id conversa.usuario.id %}">
-                    <div class="avatar-conversa">
-                        {% if conversa.usuario.foto %}
-                            <img src="{{ conversa.usuario.foto.url }}" alt="Foto de perfil" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover;">
-                        {% else %}
-                            {{ conversa.usuario.nome|default:conversa.usuario.username|slice:":1"|upper }}
-                        {% endif %}
+                <a class="conversa" href="{% url 'conversas' conversa.aula_id conversa.usuario.id %}">
+                    {% if conversa.usuario.foto %}
+                        <img class="avatar" src="{{ conversa.usuario.foto.url }}" alt="">
+                    {% else %}
+                        <span class="avatar inicial">{{ conversa.usuario.nome|default:conversa.usuario.username|slice:":1"|upper }}</span>
+                    {% endif %}
+
+                    <div class="conversa-info">
+                        <p class="conversa-nome">{{ conversa.usuario.nome|default:conversa.usuario.username }}</p>
+                        <p class="conversa-materia">{{ conversa.disciplina }}</p>
+                        <p class="conversa-previa">{{ conversa.ultima_mensagem|truncatechars:65 }}</p>
                     </div>
 
-                    <div class="info-conversa">
-                        <p class="nome-conversa">
-                            {{ conversa.usuario.nome|default:conversa.usuario.username }}
-                        </p>
-
-                        <p class="disciplina-conversa">
-                            {{ conversa.disciplina }}
-                        </p>
-
-                        <p>
-                            {{ conversa.ultima_mensagem|truncatechars:65 }}
-                        </p>
-                    </div>
-
-                    <span class="horario-conversa">
-                        {{ conversa.horario|date:"d/m H:i" }}
-                    </span>
+                    <span class="conversa-hora">{{ conversa.horario|date:"d/m H:i" }}</span>
                 </a>
             {% empty %}
                 <div class="vazio">
-                    <span class="icone">📖</span>
                     <h2>Nenhuma conversa encontrada.</h2>
                     <p>Encontre uma aula no Feed para começar uma conversa.</p>
-                    <a href="{% url 'feed' %}" class="ver-feed">Ver o Feed</a>
+                    <a href="{% url 'feed' %}" class="btn btn-escuro">Ver o Feed</a>
                 </div>
             {% endfor %}
         </div>
-    </div>
+    </main>
 </body>
 </html>

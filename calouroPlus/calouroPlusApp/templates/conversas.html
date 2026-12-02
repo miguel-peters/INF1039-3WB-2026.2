@@ -5,56 +5,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/conversas.css' %}">
 
     <title>Conversa | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='chat' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}" class="ativo">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}">Aulas</a>
-        </nav>
+    <main class="pagina pagina-estreita" id="conteudo">
+        <a href="{% url 'chat' %}" class="voltar-link">← Conversas</a>
 
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
-        </div>
-    </header>
+        <section class="chat-container">
+            <h1 class="chat-header">{{ outro.nome|default:outro.username }}</h1>
 
-    <div class="conteudo">
-        <div class="chat-container">
-            <div class="chat-header">
-                {{ outro.nome|default:outro.username }}
-            </div>
-
-            <div class="chat-messages">
+            <div class="chat-messages" id="mensagens">
                 {% for msg in mensagens %}
                     <div class="message {% if msg.usuario_from == user %}sent-message{% else %}received-message{% endif %}">
                         <p class="message-text">{{ msg.mensagem }}</p>
                         <p class="message-time">{{ msg.horario|date:"H:i" }}</p>
                     </div>
                 {% empty %}
-                    <p>Nenhuma mensagem ainda.</p>
+                    <p class="sem-mensagens">Nenhuma mensagem ainda. Escreva a primeira.</p>
                 {% endfor %}
             </div>
 
             <form method="POST" class="message-input">
                 {% csrf_token %}
-                <input type="text" name="mensagem" class="input-field" placeholder="Digite sua mensagem..." required>
-                <button type="submit" class="send-button">Enviar</button>
+                <input type="text" name="mensagem" class="campo-solto" aria-label="Mensagem" placeholder="Digite sua mensagem..." required>
+                <button type="submit" class="btn btn-azul">Enviar</button>
             </form>
-        </div>
-    </div>
+        </section>
+    </main>
+
+    <script>
+        // Abre a conversa já mostrando as mensagens mais recentes.
+        (function () {
+            var lista = document.getElementById('mensagens');
+            if (lista) { lista.scrollTop = lista.scrollHeight; }
+        })();
+    </script>
 </body>
 </html>

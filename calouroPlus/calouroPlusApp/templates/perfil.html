@@ -5,136 +5,128 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
 
     <title>Perfil | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='' %}
 
-        <nav>
-            <a href="{% url 'feed' %}">Feed</a>
-            <a href="{% url 'chat' %}">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}">Aulas</a>
-        </nav>
-
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
+    <main class="pagina pagina-estreita" id="conteudo">
+        {% if messages %}
+        <div class="avisos" role="status">
+            {% for mensagem in messages %}
+                <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+            {% endfor %}
         </div>
-    </header>
+        {% endif %}
 
-    <div class="conteudo">
-        {% for mensagem in messages %}
-            <p class="sucesso">{{ mensagem }}</p>
-        {% endfor %}
+        <div class="titulo">
+            <h1>Meu perfil</h1>
+        </div>
+        <p class="subtitulo espaco">Gerencie suas informações acadêmicas e preferências de contato.</p>
 
-        <h1>Meu perfil</h1>
-        <p class="subtitulo">Gerencie suas informações acadêmicas e preferências de contato.</p>
-
-        <div class="caixa foto-perfil">
+        <section class="caixa foto-perfil">
             {% if usuario.foto %}
                 <img src="{{ usuario.foto.url }}" alt="Foto de perfil">
             {% else %}
-                <span class="inicial-grande">{{ usuario.nome|default:usuario.username|slice:":1"|upper }}</span>
+                <span class="inicial inicial-grande">{{ usuario.nome|default:usuario.username|slice:":1"|upper }}</span>
             {% endif %}
-            <p class="titulo-foto">Foto de perfil</p>
-            <p class="cinza">Formatos aceitos: JPG, PNG até 5MB</p>
 
-            <form method="POST" action="{% url 'alterar_foto' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <label class="botao-claro" style="cursor: pointer;">
-                    Alterar foto
-                    <input type="file" name="foto" accept="image/png, image/jpeg" hidden onchange="this.form.submit()">
-                </label>
-            </form>
-        </div>
+            <div class="foto-texto">
+                <h2>Foto de perfil</h2>
+                <p class="texto-suave">Formatos aceitos: JPG, PNG até 5MB</p>
 
-        <div class="caixa">
+                <form method="POST" action="{% url 'alterar_foto' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label class="btn btn-claro botao-arquivo">
+                        Alterar foto
+                        <input type="file" name="foto" accept="image/png, image/jpeg" hidden onchange="this.form.submit()">
+                    </label>
+                </form>
+            </div>
+        </section>
+
+        <section class="caixa">
             <div class="titulo-caixa">
                 <h2>Informações pessoais</h2>
-                <a href="{% url 'editar_perfil' %}" class="botao-claro">Editar perfil</a>
+                <a href="{% url 'editar_perfil' %}" class="btn btn-claro">Editar perfil</a>
             </div>
 
-            <div class="dado">
-                <p class="rotulo">Nome completo</p>
-                <p>{{ usuario.nome }}</p>
-            </div>
+            <dl class="dados">
+                <div>
+                    <dt>Nome completo</dt>
+                    <dd>{{ usuario.nome }}</dd>
+                </div>
+                <div>
+                    <dt>E-mail institucional</dt>
+                    <dd>{{ usuario.email }}</dd>
+                </div>
+                <div>
+                    <dt>Curso</dt>
+                    <dd>{{ usuario.curso }}</dd>
+                </div>
+                <div>
+                    <dt>Você é</dt>
+                    <dd>{{ usuario.papel }}</dd>
+                </div>
+                <div>
+                    <dt>Senha de acesso</dt>
+                    <dd class="linha-senha">
+                        <span>••••••••••••</span>
+                        <a href="{% url 'alterar_senha' %}" class="btn btn-claro">Alterar senha</a>
+                    </dd>
+                </div>
+            </dl>
+        </section>
 
-            <div class="dado">
-                <p class="rotulo">E-mail institucional</p>
-                <p>{{ usuario.email }}</p>
-            </div>
-
-            <div class="dado">
-                <p class="rotulo">Curso</p>
-                <p>{{ usuario.curso }}</p>
-            </div>
-
-            <div class="dado">
-                <p class="rotulo">Você é</p>
-                <p>{{ usuario.papel }}</p>
-            </div>
-
-            <div class="dado">
-                <p class="rotulo">Senha de acesso</p>
-                <p>••••••••••••</p>
-                <a href="{% url 'alterar_senha' %}" class="botao-claro">Alterar senha</a>
-            </div>
-        </div>
-
-        <div class="caixa">
+        <section class="caixa">
             <div class="titulo-caixa">
-                <p class="rotulo">Matérias de interesse</p>
-                <p class="cinza">{{ usuario.disciplinas.count }} selecionadas</p>
+                <h2>Matérias de interesse</h2>
+                <p class="texto-suave">{{ usuario.disciplinas.count }} selecionadas</p>
             </div>
 
             <div class="materias">
                 {% for disciplina in usuario.disciplinas.all %}
                     <form method="POST" action="{% url 'remover_materia' disciplina.id %}">
                         {% csrf_token %}
-                        <span>{{ disciplina.nome }} <button type="submit" class="remover">✕</button></span>
+                        <span class="materia-chip">{{ disciplina.nome }} <button type="submit" class="remover" aria-label="Remover {{ disciplina.nome }}">&times;</button></span>
                     </form>
                 {% empty %}
-                    <p>Nenhuma matéria selecionada.</p>
+                    <p class="texto-suave">Nenhuma matéria selecionada.</p>
                 {% endfor %}
 
-                <button type="button" class="botao-claro">+ Adicionar matéria</button>
+                <button type="button" class="btn btn-claro">Adicionar matéria</button>
             </div>
-        </div>
+        </section>
 
-        <div class="caixa">
+        <section class="caixa">
             <h2>Notificações</h2>
-            <p class="cinza">Escolha como deseja receber as atualizações sobre suas aulas e mensagens.</p>
+            <p class="texto-suave">Escolha como deseja receber as atualizações sobre suas aulas e mensagens.</p>
 
             <div class="opcao">
                 <div>
                     <p class="titulo-opcao">Resumo semanal por e-mail</p>
-                    <p class="cinza">Relatório de horas estudadas e agendamentos futuros.</p>
+                    <p class="texto-suave">Relatório de horas estudadas e agendamentos futuros.</p>
                 </div>
-                <button type="button" class="botao-verde">Ativado</button>
+                <button type="button" class="btn btn-azul">Ativado</button>
             </div>
 
             <div class="opcao">
                 <div>
                     <p class="titulo-opcao">Nova mensagem no chat por e-mail</p>
-                    <p class="cinza">Alertas imediatos quando um monitor responder a você.</p>
+                    <p class="texto-suave">Alertas imediatos quando um monitor responder a você.</p>
                 </div>
-                <button type="button" class="botao-verde">Ativado</button>
+                <button type="button" class="btn btn-azul">Ativado</button>
             </div>
-        </div>
+        </section>
 
-        <button type="button" class="salvar">✓ Salvar alterações</button>
-        <a href="{% url 'sair' %}" class="sair">Sair da conta</a>
+        <div class="grupo-botoes rodape-perfil">
+            <button type="button" class="btn btn-escuro">Salvar alterações</button>
+            <a href="{% url 'sair' %}" class="btn btn-perigo">Sair da conta</a>
+        </div>
         <p class="voltar"><a href="{% url 'feed' %}">← Voltar ao início</a></p>
-    </div>
+    </main>
 </body>
 </html>

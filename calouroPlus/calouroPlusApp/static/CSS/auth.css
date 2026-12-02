@@ -1,0 +1,133 @@
+/* Telas de entrada e formulários de conta (usa base.css):
+   login, cadastro, completar cadastro, editar perfil, alterar senha, esqueci a senha */
+
+body.auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 16px;
+    background: var(--azul-claro);
+}
+
+.marca-auth img {
+    display: block;
+    height: 46px;
+    width: auto;
+    margin-bottom: 28px;
+}
+
+.formulario {
+    width: 100%;
+    max-width: 520px;
+    padding: clamp(24px, 5vw, 40px);
+    border-radius: 24px;
+    background: var(--branco);
+    box-shadow: 0 1px 0 var(--linha);
+}
+
+.formulario h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.formulario > p,
+.formulario form + p,
+.formulario > p.texto {
+    color: var(--cinza-azul);
+}
+
+.formulario > p {
+    margin: 0 0 24px;
+}
+
+.formulario .campo input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.formulario .campo select {
+    padding: 13px 16px;
+}
+
+.formulario .icone {
+    display: none;
+}
+
+.formulario .aviso {
+    margin-bottom: 20px;
+}
+
+.formulario .aviso .lista-erros {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.links,
+.entrar,
+.voltar {
+    margin: 24px 0 0 !important;
+    color: var(--cinza-azul);
+    font-size: 0.95rem;
+}
+
+.links p {
+    margin: 0 0 8px;
+}
+
+.formulario a:not(.btn) {
+    font-weight: 500;
+}
+
+/* ===== Autocomplete de curso e matérias (usado pelos scripts) ===== */
+.campo-autocomplete {
+    position: relative;
+}
+
+.lista-sugestoes {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: var(--branco);
+    box-shadow: 0 8px 24px rgba(29, 43, 79, 0.14);
+}
+
+.opcao-sugestao {
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.opcao-sugestao:hover {
+    background: var(--azul-claro);
+}
+
+.materias-selecionadas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.materias-selecionadas:empty {
+    display: none;
+}
+
+.materia-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--azul-claro);
+    color: var(--azul-texto);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.materia-tag:hover {
+    background: var(--linha);
+}

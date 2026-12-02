@@ -5,18 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="{% static 'CSS/esqueci-senha.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/auth.css' %}">
 
     <title>Recuperar senha | Calouro+</title>
 </head>
-<body>
-    <div class="logo">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
-            <path d="M22 10v6"/>
-            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-        </svg>
-        Calouro<span class="mais">+</span>
+<body class="auth">
+    <div class="marca-auth">
+        <img src="{% static 'logo-horizontal.png' %}" alt="Calouro+">
     </div>
 
     <div class="formulario">
@@ -24,14 +20,14 @@
         {% if redefinindo %}
 
             {% if validlink %}
-                <h2>Crie uma nova senha</h2>
+                <h1>Crie uma nova senha</h1>
                 <p>Digite sua nova senha e confirme-a abaixo.</p>
 
                 <form method="post">
                     {% csrf_token %}
 
                     {% if form.errors %}
-                        <p>Confira os erros abaixo e tente novamente.</p>
+                        <p class="aviso aviso-error" role="alert">Confira os erros abaixo e tente novamente.</p>
                     {% endif %}
 
                     <div class="campo">
@@ -51,23 +47,23 @@
                         {{ form.new_password2.errors }}
                     </div>
 
-                    <button type="submit">
-                        Alterar senha <span class="seta">→</span>
+                    <button type="submit" class="btn btn-azul btn-largo">
+                        Alterar senha
                     </button>
                 </form>
 
             {% else %}
-                <h2>Link inválido ou expirado</h2>
+                <h1>Link inválido ou expirado</h1>
                 <p>Solicite um novo link para redefinir sua senha.</p>
 
-                <a href="{% url 'esqueci_senha' %}">
+                <a href="{% url 'esqueci_senha' %}" class="btn btn-azul btn-largo">
                     Solicitar novo link
                 </a>
             {% endif %}
 
         {% else %}
 
-            <h2>Esqueceu sua senha?</h2>
+            <h1>Esqueceu sua senha?</h1>
             <p>
                 Digite o e-mail cadastrado na sua conta. Enviaremos um link
                 para você criar uma nova senha.
@@ -90,13 +86,13 @@
                            placeholder="Digite seu e-mail" required>
                 </div>
 
-                <button type="submit">
-                    Enviar link de redefinição <span class="seta">→</span>
+                <button type="submit" class="btn btn-azul btn-largo">
+                    Enviar link de redefinição
                 </button>
             </form>
 
             {% if mensagem %}
-                <p>{{ mensagem }}</p>
+                <p class="aviso aviso-success" role="status">{{ mensagem }}</p>
             {% endif %}
 
         {% endif %}

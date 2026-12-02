@@ -1,445 +1,155 @@
-body {
-    background-color: #f6f3eb;
-    color: #1d2b4f;
-    font-family: Arial, sans-serif;
-    margin: 0;
-}
+/* Minhas aulas, detalhes da aula e histórico (usa base.css) */
 
-header {
-    background-color: white;
-    border-bottom: 1px solid #ddd;
-    padding: 15px 240px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.espaco {
+    margin: -8px 0 16px;
 }
-
-.logo {
-    font-family: Georgia, serif;
-    font-size: 22px;
-}
-
-nav {
-    display: flex;
-    gap: 10px;
-}
-
-nav a {
-    color: #1d2b4f;
-    text-decoration: none;
-    padding: 8px 12px;
-    border-radius: 6px;
-}
-
-.ativo {
-    background-color: #f6f3eb;
-    font-weight: bold;
-}
-
-.acoes {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.criar-aula {
-    background-color: #d4a72c;
-    color: #1d2b4f;
-    text-decoration: none;
-    border: none;
-    font-weight: bold;
-    padding: 12px 18px;
-    border-radius: 6px;
-}
-
-.acoes img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.inicial {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: #1d2b4f;
-    color: white;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.conteudo {
-    max-width: 670px;
-    margin: 30px auto;
-}
-
-h1 {
-    font-family: Georgia, serif;
-    font-size: 36px;
-}
-
-p {
-    margin-top: 0;
-}
-
-.cinza {
-    color: #6b7280;
-    font-size: 14px;
-    margin-bottom: 4px;
-}
-
-.titulo-pagina {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.semestre {
-    color: #6b7280;
-    font-size: 14px;
-    margin-bottom: 0;
-}
-
-.titulo-pagina h1 {
-    margin-top: 5px;
-    margin-bottom: 20px;
-}
-
-.icones-header {
-    font-size: 22px;
-}
-
-.botao {
-    background-color: #1d2b4f;
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    padding: 12px 16px;
-    border: none;
-    border-radius: 4px;
-    display: inline-block;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-}
-
-.botao-claro {
-    background-color: #eae6db;
-    color: #1d2b4f;
-    text-decoration: none;
-    font-weight: bold;
-    padding: 12px 16px;
-    border-radius: 4px;
-    display: inline-block;
-    font-size: 14px;
-}
-
-.botao-desinscrever {
-    background-color: white;
-    color: #a83f32;
-    border: 1px solid #a83f32;
-    font-weight: bold;
-    padding: 11px 16px;
-    border-radius: 4px;
-    font-size: 14px;
-}
-
-/* FILTRO */
 
 .filtro-aulas {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-end;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 32px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--azul-claro);
 }
 
-.filtro-aulas label {
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.filtro-aulas select {
-    padding: 11px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: white;
-    color: #1d2b4f;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-}
-
-/* CAIXAS */
-
-.caixa {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 16px;
-}
-
-.caixa h2 {
-    font-family: Georgia, serif;
-    font-size: 22px;
-    margin-top: 0;
-    margin-bottom: 4px;
-}
-
-.resumo-aulas {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.caixa-resumo {
-    flex: 1;
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-}
-
-.caixa-resumo p {
-    color: #6b7280;
-    font-size: 14px;
-    margin-bottom: 6px;
-}
-
-.numero {
-    font-family: Georgia, serif;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.resumo-agendadas,
-.modo-sincronizado {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.etiqueta {
-    background-color: #eae6db;
-    border-radius: 4px;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.modo-sincronizado {
-    background-color: #eae6db;
-    border: none;
-    gap: 15px;
-}
-
-.texto-modo {
-    flex: 1;
-}
-
-.texto-modo p {
-    margin-bottom: 2px;
-}
-
-.titulo-modo {
-    font-weight: bold;
-}
-
-.icone {
-    font-size: 24px;
-}
-
-/* CARD DA AULA */
-
-.perfil-duracao,
-.materia-local-tipo,
-.conversar-detalhes {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.perfil {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.perfil img {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.perfil p {
-    margin-bottom: 2px;
-}
-
-.nome {
-    font-weight: bold;
-}
-
-.agendada {
-    color: #2f6f62;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.conversar {
-    font-weight: bold;
-}
-
-.card-aula form {
+.filtro-aulas .campo {
+    flex: 1 1 200px;
     margin: 0;
 }
 
-.vazio {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 30px;
-    text-align: center;
+.filtro-aulas .campo select {
+    border-color: transparent;
 }
 
-.vazio h2 {
-    font-family: Georgia, serif;
+.filtro-aulas .campo select:focus {
+    border-color: var(--azul-escuro);
 }
 
-.vazio p {
-    font-size: 14px;
-    margin-bottom: 25px;
+/* ===== Lista de aulas ===== */
+.aula {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 8px 20px;
+    align-items: start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--linha);
 }
 
-/* DETALHES */
+.aula:first-child {
+    border-top: 1px solid var(--linha);
+}
 
+.quando {
+    display: flex;
+    flex-direction: column;
+    padding-right: 18px;
+    border-right: 2px solid var(--linha);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.quando strong {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.quando span {
+    color: var(--cinza-azul);
+    font-size: 0.9rem;
+}
+
+.aula-corpo h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.aula-corpo p {
+    margin: 2px 0 0;
+}
+
+.aula-corpo .marcas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 12px;
+    color: var(--cinza-azul);
+    font-size: 0.875rem;
+}
+
+.aula-acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.aula-acoes form {
+    margin: 0;
+}
+
+.aula-acoes .btn {
+    width: 100%;
+}
+
+/* ===== Detalhes da aula ===== */
 .cabecalho-detalhes {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #ddd;
-    padding: 0 0 16px;
-    margin-bottom: 16px;
-}
-
-.item-detalhe {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background-color: #f6f3eb;
-    border-radius: 6px;
-    padding: 12px 16px;
-    margin-bottom: 10px;
-}
-
-.item-detalhe p {
-    margin-bottom: 0;
-}
-
-.icone-item {
-    font-size: 20px;
-}
-
-.rotulo {
-    font-size: 12px;
-    font-weight: bold;
-    color: #6b7280;
-}
-
-.acoes-aula {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 20px;
-}
-
-.acoes-aula form {
-    margin: 0;
-}
-
-.abas-aulas {
-    display: inline-flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 16px;
-    padding: 4px;
-    border: 1px solid #d9d9d9;
-    border-radius: 10px;
-    background-color: #fff;
-}
-
-.abas-aulas .aba-aulas {
-    padding: 10px 16px;
-    border-radius: 6px;
-    color: #1d2b4f;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.abas-aulas .aba-aulas:not(.aba-aulas--ativa):hover {
-    background-color: #f6f3eb;
-}
-
-.abas-aulas .aba-aulas--ativa {
-    background-color: #1d2b4f;
-    color: #fff;
-}
-
-.abas-aulas .aba-aulas:focus-visible {
-    outline: 2px solid #1d2b4f;
-    outline-offset: 2px;
-}
-
-.card-aula {
-    background-color: #ffffff;
-    border: 1px solid #dedede;
-    border-radius: 12px;
-    padding: 24px;
-    margin-top: 24px;
-    margin-bottom: 20px;
-}
-
-.card-aula h2 {
-    color: #1d2b4f;
-    font-size: 24px;
-    margin-bottom: 16px;
-}
-
-.card-aula p {
-    color: #64748b;
-    margin-bottom: 12px;
-}
-
-.card-aula a {
-    display: inline-block;
-    background-color: #1d2b4f;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 12px;
-}
-
-.card-aula a:hover {
-    background-color: #304675;
-}
-
-.botao-voltar-historico {
-    display: inline-block;
-    background-color: #1d2b4f;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
     margin-bottom: 8px;
-    transition: background-color 0.2s;
 }
 
-.botao-voltar-historico:hover {
-    background-color: #304675;
+.cabecalho-detalhes h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.detalhes {
+    margin: 0 0 24px;
+}
+
+.detalhes > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linha);
+}
+
+.detalhes dt {
+    color: var(--cinza-azul);
+    font-size: 0.9rem;
+}
+
+.detalhes dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .aula {
+        grid-template-columns: 66px minmax(0, 1fr);
+    }
+
+    .quando {
+        padding-right: 14px;
+    }
+
+    .aula-acoes {
+        grid-column: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .aula-acoes .btn {
+        width: auto;
+    }
 }

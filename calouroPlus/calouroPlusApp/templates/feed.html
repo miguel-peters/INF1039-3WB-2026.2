@@ -5,49 +5,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/feed.css' %}">
 
     <title>Feed | Calouro+</title>
 </head>
 <body>
-    <header>
-        <div class="logo">🎓 Calouro+</div>
+    {% include 'topo.html' with ativa='feed' %}
 
-        <nav>
-            <a href="{% url 'feed' %}" class="ativo">Feed</a>
-            <a href="{% url 'chat' %}">Conversas</a>
-            <a href="{% url 'minhas_aulas' %}">Aulas</a>
-        </nav>
-
-        <div class="acoes">
-            <a href="{% url 'criar_aula' %}" class="criar-aula">+ Criar aula</a>
-            <span>🔔</span>
-            <a href="{% url 'perfil' %}">
-                {% if user.foto %}
-                    <img src="{{ user.foto.url }}" alt="Foto de perfil">
-                {% else %}
-                    <span class="inicial">{{ user.nome|default:user.username|slice:":1"|upper }}</span>
-                {% endif %}
-            </a>
+    <main class="pagina" id="conteudo">
+        {% if messages %}
+        <div class="avisos" role="status">
+            {% for mensagem in messages %}
+                <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+            {% endfor %}
         </div>
-    </header>
+        {% endif %}
 
-    <div class="conteudo">
-        {% for mensagem in messages %}
-            <p class="sucesso">{{ mensagem }}</p>
-        {% endfor %}
-
+        {% with total=aulas|length %}
         <div class="titulo">
-            <div>
-                <p class="comunidade">COMUNIDADE PUC</p>
-                <h1>Feed</h1>
-            </div>
-            <a href="{% url 'criar_aula' %}" class="botao">Criar aula</a>
+            <h1>Próximas aulas</h1>
+            <p class="contagem">{{ total }} aula{{ total|pluralize }} na agenda</p>
+        </div>
+        {% endwith %}
+
+        <div class="abas" aria-label="Mostrar">
+            <a href="{% url 'feed' %}" class="aba"{% if not form.so_preferencias.value %} aria-current="true"{% endif %}>Todas</a>
+            <a href="{% url 'feed' %}?so_preferencias=on" class="aba"{% if form.so_preferencias.value %} aria-current="true"{% endif %}>Meus interesses</a>
         </div>
 
-        <form method="get" action="{% url 'feed' %}" class="filtro">
-            <div class="linha">
-                <div class="campo">
+        <details class="filtros" open>
+            <summary>Filtrar aulas</summary>
+
+            <form method="get" action="{% url 'feed' %}" class="barra">
+                {% if form.so_preferencias.value %}<input type="hidden" name="so_preferencias" value="on">{% endif %}
+                <div class="campo campo-busca">
                     {{ form.busca.label_tag }}
                     {{ form.busca }}
                 </div>
@@ -59,70 +51,85 @@
                     {{ form.modo.label_tag }}
                     {{ form.modo }}
                 </div>
-            </div>
-            <div class="linha">
-                <label class="campo-check">
-                    {{ form.so_preferencias }} {{ form.so_preferencias.label }}
-                </label>
-                <button type="submit" class="botao">Buscar</button>
-                <a href="{% url 'feed' %}" class="botao-claro">Limpar</a>
-            </div>
-        </form>
 
-        <div class="botoes-interesses">
-            <a href="{% url 'feed' %}"
-                class="botao {% if not form.so_preferencias.value %}selecionado{% endif %}">
-                Todas
-            </a>
+                <div class="grupo-botoes">
+                    <button type="submit" class="btn btn-escuro">Buscar</button>
+                    <a href="{% url 'feed' %}" class="btn btn-claro">Limpar</a>
+                </div>
+            </form>
+        </details>
 
-            <a href="{% url 'feed' %}?so_preferencias=on"
-                class="botao {% if form.so_preferencias.value %}selecionado{% endif %}">
-                Meus interesses
-            </a>
-        </div>
-        {% for aula in aulas %}
-        <div class="aula-card">
-            <div class="aula-topo">
-                <div class="aula-avatar">{{ aula.tutor.nome|first|upper }}</div>
-                <div>
-                    <h2 class="aula-titulo">{{ aula.disciplina.nome }}</h2>
-                    <p class="aula-tutor">com {{ aula.tutor.nome }}</p>
+        <section class="agenda" id="lista" aria-label="Aulas">
+            {% for aula in aulas %}
+            {% with vagas=aula.vagas_restantes %}
+            {% ifchanged aula.horario|date:"Y-m-d" %}
+                <h2 class="dia">
+                    <span class="dia-semana">{{ aula.horario|date:"l" }}</span>
+                    <span class="dia-data">{{ aula.horario|date:"j \d\e F"|lower }}</span>
+                </h2>
+            {% endifchanged %}
+
+            <article class="linha{% if vagas <= 0 %} linha-lotada{% endif %}">
+                <time class="hora" datetime="{{ aula.horario|date:'c' }}">{{ aula.horario|date:"H:i" }}</time>
+
+                <div class="corpo">
+                    <div class="info">
+                        <h3 class="materia">{{ aula.disciplina.nome }}</h3>
+                        <p class="tutor">com {{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                        <ul class="marcas">
+                            <li class="modo modo-{{ aula.modo }}">{{ aula.get_modo_display }}</li>
+                            {% if aula.local %}<li>{{ aula.local }}</li>{% endif %}
+                            <li>{{ vagas }} vaga{{ vagas|pluralize }}</li>
+                        </ul>
+                    </div>
+
+                    <div class="reserva">
+                        <p class="preco">
+                            {% if aula.preco == 0 %}
+                                <strong>Grátis</strong>
+                            {% else %}
+                                <strong>R$ {{ aula.preco|floatformat:2 }}</strong>
+                                <span>por hora</span>
+                            {% endif %}
+                        </p>
+
+                        {% if aula.tutor == user %}
+                            <span class="selo">Sua aula</span>
+                        {% elif user in aula.alunos.all %}
+                            <span class="selo selo-ok">Inscrito</span>
+                        {% elif vagas <= 0 %}
+                            <span class="selo selo-lotada">Lotada</span>
+                        {% else %}
+                            <form method="post" action="{% url 'inscrever' aula.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-azul">Inscrever-se</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endwith %}
+            {% empty %}
+            <div class="vazio">
+                <h2>Nenhuma aula encontrada.</h2>
+                <p>Tente outra matéria ou limpe os filtros. Se ninguém ensina o que você procura, crie a primeira aula.</p>
+                <div class="grupo-botoes">
+                    <a href="{% url 'feed' %}" class="btn btn-claro">Limpar filtros</a>
+                    <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
                 </div>
             </div>
+            {% endfor %}
+        </section>
+    </main>
 
-            {% if aula.local %}
-            <p class="aula-desc">{{ aula.local }}</p>
-            {% endif %}
-
-            <p class="aula-data">📅 {{ aula.horario|date:"D., j \d\e M., H:i" }} · {{ aula.get_modo_display }}</p>
-
-            <div class="aula-rodape">
-                <p class="aula-preco">
-                    <span class="valor">{% if aula.preco == 0 %}Grátis{% else %}R$ {{ aula.preco|floatformat:2 }}{% endif %}</span>
-                    <span>/ hora · {{ aula.vagas_restantes }} vagas</span>
-                </p>
-                {% if aula.tutor == user %}
-                    <span class="aula-status">Sua aula</span>
-                {% elif user in aula.alunos.all %}
-                    <span class="aula-status">Inscrito</span>
-                {% elif aula.vagas_restantes <= 0 %}
-                    <span class="aula-status">Lotada</span>
-                {% else %}
-                    <form method="post" action="{% url 'inscrever' aula.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-inscrever">Inscrever-se</button>
-                    </form>
-                {% endif %}
-            </div>
-        </div>
-        {% empty %}
-        <div class="vazio">
-            <span class="icone">📖</span>
-            <h2>Nenhuma aula encontrada.</h2>
-            <p>Tente mudar os filtros ou crie a primeira aula.</p>
-            <a href="{% url 'criar_aula' %}" class="botao">Criar aula</a>
-        </div>
-        {% endfor %}
-    </div>
+    <script>
+        // No celular o filtro começa recolhido, a menos que já exista uma busca ativa.
+        (function () {
+            var filtros = document.querySelector('.filtros');
+            if (filtros && window.matchMedia('(max-width: 759px)').matches && !window.location.search) {
+                filtros.open = false;
+            }
+        })();
+    </script>
 </body>
 </html>
