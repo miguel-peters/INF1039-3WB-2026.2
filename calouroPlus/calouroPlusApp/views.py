@@ -87,6 +87,11 @@ def feed(request):
                 disciplina__in=request.user.disciplinas.all()
             )
 
+        if form.cleaned_data['so_seguindo']:
+            aulas = aulas.filter(
+                tutor__in=request.user.seguindo.all()
+            )
+
         if busca:
             termo = normalizar(busca)
 
@@ -111,7 +116,15 @@ def feed(request):
 def inscrever(request, id):
     aula = get_object_or_404(Aula, id=id)
 
-    if aula.tutor != request.user and aula.vagas_restantes > 0:
+    if aula.horario < timezone.now():
+        messages.error(request, "Essa aula já aconteceu. Não dá mais para se inscrever.")
+    elif aula.tutor == request.user:
+        messages.error(request, "Você não pode se inscrever na sua própria aula.")
+    elif aula.alunos.filter(id=request.user.id).exists():
+        messages.error(request, "Você já está inscrito nessa aula.")
+    elif aula.vagas_restantes <= 0:
+        messages.error(request, "Essa aula não tem mais vagas.")
+    else:
         aula.alunos.add(request.user)
         messages.success(request, "Inscrição feita com sucesso!")
 
@@ -157,6 +170,7 @@ def minhas_aulas(request):
         'papel_ativo': papel,
         'total_proximas': total_proximas,
         'total_passadas': total_passadas,
+        'agora': agora,
     }
 
     return render(request, 'minhas_aulas.html', contexto)
@@ -306,6 +320,28 @@ def alterar_foto(request):
         request.user.save()
 
     return redirect('perfil')
+
+# SEGUIR TUTOR
+
+@login_required
+@require_POST
+def seguir_tutor(request, tutor_id):
+    tutor = get_object_or_404(Usuario, id=tutor_id)
+    nome = tutor.nome or tutor.username
+
+    if tutor == request.user:
+        messages.error(request, "Você não pode seguir você mesmo.")
+    elif request.user.seguindo.filter(id=tutor.id).exists():
+        request.user.seguindo.remove(tutor)
+        messages.success(request, f"Você deixou de seguir {nome}.")
+    else:
+        request.user.seguindo.add(tutor)
+        messages.success(request, f"Agora você segue {nome}!")
+
+    voltar = request.POST.get('voltar', '')
+    if voltar.startswith('/'):
+        return redirect(voltar)
+    return redirect('feed')
 
 # REMOVER MATÉRIA DO PERFIL
 

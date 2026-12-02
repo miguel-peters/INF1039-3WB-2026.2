@@ -470,3 +470,13 @@ a {
         transition: none !important;
     }
 }
+
+/* ===== Botão pequeno e seguir tutor ===== */
+.btn-pequeno {
+    padding: 6px 14px;
+    font-size: 0.85rem;
+}
+
+.seguir {
+    margin: 0;
+}

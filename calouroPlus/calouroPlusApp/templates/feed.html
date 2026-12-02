@@ -30,8 +30,9 @@
         {% endwith %}
 
         <div class="abas" aria-label="Mostrar">
-            <a href="{% url 'feed' %}" class="aba"{% if not form.so_preferencias.value %} aria-current="true"{% endif %}>Todas</a>
+            <a href="{% url 'feed' %}" class="aba"{% if not form.so_preferencias.value and not form.so_seguindo.value %} aria-current="true"{% endif %}>Todas</a>
             <a href="{% url 'feed' %}?so_preferencias=on" class="aba"{% if form.so_preferencias.value %} aria-current="true"{% endif %}>Meus interesses</a>
+            <a href="{% url 'feed' %}?so_seguindo=on" class="aba"{% if form.so_seguindo.value %} aria-current="true"{% endif %}>Tutores que sigo</a>
         </div>
 
         <details class="filtros" open>
@@ -39,6 +40,7 @@
 
             <form method="get" action="{% url 'feed' %}" class="barra">
                 {% if form.so_preferencias.value %}<input type="hidden" name="so_preferencias" value="on">{% endif %}
+                {% if form.so_seguindo.value %}<input type="hidden" name="so_seguindo" value="on">{% endif %}
                 <div class="campo campo-busca">
                     {{ form.busca.label_tag }}
                     {{ form.busca }}
@@ -76,6 +78,13 @@
                     <div class="info">
                         <h3 class="materia">{{ aula.disciplina.nome }}</h3>
                         <p class="tutor">com {{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                        {% if aula.tutor != user %}
+                            <form method="post" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
+                                {% csrf_token %}
+                                <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-claro btn-pequeno">{% if aula.tutor in user.seguindo.all %}Seguindo ✓{% else %}Seguir tutor{% endif %}</button>
+                            </form>
+                        {% endif %}
                         <ul class="marcas">
                             <li class="modo modo-{{ aula.modo }}">{{ aula.get_modo_display }}</li>
                             {% if aula.local %}<li>{{ aula.local }}</li>{% endif %}

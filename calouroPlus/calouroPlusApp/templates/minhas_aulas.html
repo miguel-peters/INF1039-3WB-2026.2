@@ -80,7 +80,7 @@
                 <div class="aula-acoes">
                     <a href="{% url 'detalhes_aula' aula.id %}" class="btn btn-escuro">Ver detalhes</a>
 
-                    {% if aula.tutor != user %}
+                    {% if aula.tutor != user and aula.horario >= agora %}
                     <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-perigo">Desinscrever-se</button>

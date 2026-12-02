@@ -14,6 +14,14 @@
     {% include 'topo.html' with ativa='aulas' %}
 
     <main class="pagina pagina-estreita" id="conteudo">
+        {% if messages %}
+        <div class="avisos" role="status">
+            {% for mensagem in messages %}
+                <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <div class="titulo">
             <h1>Detalhes da aula</h1>
         </div>
@@ -26,8 +34,21 @@
 
             <dl class="detalhes">
                 <div>
+                    <dt>Descrição</dt>
+                    <dd>{{ aula.descricao|default:"Sem descrição" }}</dd>
+                </div>
+                <div>
                     <dt>Tutor</dt>
-                    <dd>{{ aula.tutor.nome|default:aula.tutor.username }}</dd>
+                    <dd class="linha-tutor">
+                        <span>{{ aula.tutor.nome|default:aula.tutor.username }}</span>
+                        {% if aula.tutor != user %}
+                            <form method="POST" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
+                                {% csrf_token %}
+                                <input type="hidden" name="voltar" value="{{ request.path }}">
+                                <button type="submit" class="btn btn-claro btn-pequeno">{% if aula.tutor in user.seguindo.all %}Deixar de seguir{% else %}Seguir tutor{% endif %}</button>
+                            </form>
+                        {% endif %}
+                    </dd>
                 </div>
                 <div>
                     <dt>Disciplina</dt>
@@ -40,6 +61,10 @@
                 <div>
                     <dt>Horário</dt>
                     <dd>{{ aula.horario|date:"H:i" }}</dd>
+                </div>
+                <div>
+                    <dt>Duração</dt>
+                    <dd>{{ aula.get_duracao_display }}</dd>
                 </div>
                 <div>
                     <dt>Local</dt>
