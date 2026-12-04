@@ -55,6 +55,13 @@ def criar_notificacao(destinatario, tipo, mensagem, link=''):
         link=link
     )
 
+
+#LIMITAR SITE
+
+def e_tutor(usuario):
+    return usuario.papel is not None and usuario.papel.nome == "Tutor"
+
+
 # NORMALIZAÇÃO DE TEXTO
 
 def normalizar(texto):
@@ -201,6 +208,10 @@ def minhas_aulas(request):
 
 @login_required
 def historico_tutor(request):
+    if not e_tutor(request.user):
+        messages.error(request, "Só tutores têm histórico de aulas.")
+        return redirect('feed')
+    
     agora = timezone.now()
 
     aulas_passadas = Aula.objects.filter(
@@ -449,16 +460,16 @@ def esqueci_senha(request):
             ).first()
 
             if usuario:
-                form.save(
-                    request=request,
-                    use_https=request.is_secure(),
-                    email_template_name='password_reset_email.html',
-                )
+                try:
+                    form.save(
+                        request=request,
+                        use_https=request.is_secure(),
+                        email_template_name='password_reset_email.html',
+                    )
+                    mensagem = f'Enviamos um link de redefinição para {email}.'
 
-                mensagem = (
-                    f'E-mail cadastrado! Se a conta estiver habilitada '
-                    f'para recuperação, o link será enviado para {email}.'
-                )
+                except Exception:
+                    mensagem = 'Não foi possível enviar o e-mail agora. Tente novamente mais tarde.'
 
             else:
                 mensagem = (
@@ -472,6 +483,10 @@ def esqueci_senha(request):
     return render(request, 'esqueci-senha.html', {
         'mensagem': mensagem
     })
+
+def email_institucional(email):
+    dominio = email.lower().split("@")[-1]
+    return dominio == "puc-rio.br" or dominio.endswith(".puc-rio.br")
 
 # CADASTRO
 
@@ -495,6 +510,9 @@ def cadastro(request):
 
         elif len(senha) < 8:
             erro = "A senha deve ter pelo menos 8 caracteres."
+
+        elif nome_papel == "Tutor" and not email_institucional(email):
+            erro = "Para se cadastrar como tutor, use seu e-mail institucional da PUC-Rio."
 
         else:
             papel = Papel.objects.filter(nome=nome_papel).first()
@@ -590,6 +608,10 @@ def chat(request):
 # CRIAR AULA
 @login_required
 def criar_aula(request):
+    if not e_tutor(request.user):
+        messages.error(request, "Só tutores podem criar aulas.")
+        return redirect('feed')
+
     form = AulaForm(request.POST or None)
 
     if form.is_valid():
