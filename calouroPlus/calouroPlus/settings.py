@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -125,11 +126,31 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_USUARIO = os.environ.get('EMAIL_USUARIO')
+EMAIL_SENHA = os.environ.get('EMAIL_SENHA')
+
+if EMAIL_USUARIO and EMAIL_SENHA:
+    # Envio real pelo Gmail
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': 'smtp.gmail.com',
+                'use_tls': True,
+                'username': EMAIL_USUARIO,
+                'password': EMAIL_SENHA,
+            },
+        },
+    }
+    DEFAULT_FROM_EMAIL = f'Calouro+ <{EMAIL_USUARIO}>'
+else:
+    # Sem e-mail configurado: imprime no terminal
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+

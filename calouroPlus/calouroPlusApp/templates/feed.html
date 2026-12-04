@@ -121,10 +121,12 @@
             {% empty %}
             <div class="vazio">
                 <h2>Nenhuma aula encontrada.</h2>
-                <p>Tente outra matéria ou limpe os filtros. Se ninguém ensina o que você procura, crie a primeira aula.</p>
+                <p>Tente outra matéria ou limpe os filtros.{% if user.papel.nome == "Tutor" %} Se ninguém ensina o que você procura, crie a primeira aula.{% endif %}</p>
                 <div class="grupo-botoes">
                     <a href="{% url 'feed' %}" class="btn btn-claro">Limpar filtros</a>
-                    <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+                    {% if user.papel.nome == "Tutor" %}
+                        <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}
