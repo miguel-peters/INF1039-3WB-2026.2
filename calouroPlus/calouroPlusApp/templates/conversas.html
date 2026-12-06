@@ -30,7 +30,7 @@
                 {% endfor %}
             </div>
 
-            <form method="POST" class="message-input">
+            <form method="POST" class="message-input" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Enviando...';">
                 {% csrf_token %}
                 <input type="text" name="mensagem" class="campo-solto" aria-label="Mensagem" placeholder="Digite sua mensagem..." required>
                 <button type="submit" class="btn btn-azul">Enviar</button>
