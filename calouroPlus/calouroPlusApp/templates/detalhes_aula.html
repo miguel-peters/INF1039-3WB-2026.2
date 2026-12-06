@@ -131,12 +131,12 @@
 
                         <form method="POST"
                               action="{% url 'excluir_aula' aula.id %}"
-                              onsubmit="return confirm('Excluir esta aula? Isso não pode ser desfeito.');">
+                              data-confirmar="Excluir esta aula? Isso não pode ser desfeito.">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-perigo">Excluir aula</button>
                         </form>
                     {% else %}
-                        <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                        <form method="POST" action="{% url 'desinscrever_aula' aula.id %}" data-confirmar="Quer mesmo cancelar sua inscrição nessa aula?">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-perigo">Desinscrever-se</button>
                         </form>

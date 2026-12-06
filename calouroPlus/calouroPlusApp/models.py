@@ -90,7 +90,8 @@ class Chat(models.Model):
    
     usuario_from = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mensagens_enviadas')
     usuario_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mensagens_recebidas')
-    mensagem = models.TextField()
+    mensagem = models.TextField(blank=True)
+    imagem = models.ImageField(upload_to='chat/', blank=True, null=True)
     horario = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -394,13 +394,19 @@ def seguir_tutor(request, tutor_id):
         return redirect(voltar)
     return redirect('feed')
 
-# REMOVER MATÉRIA DO PERFIL
+# SALVAR ALTERAÇÕES DO PERFIL
+# (as matérias e tutores marcados com X só saem quando a pessoa clica em salvar)
 
 @login_required
 @require_POST
-def remover_materia(request, disciplina_id):
-    disciplina = get_object_or_404(Disciplina, id=disciplina_id)
-    request.user.disciplinas.remove(disciplina)
+def salvar_perfil(request):
+    materias = request.POST.getlist('remover_materias')
+    tutores = request.POST.getlist('remover_tutores')
+
+    if materias or tutores:
+        request.user.disciplinas.remove(*Disciplina.objects.filter(id__in=materias))
+        request.user.seguindo.remove(*Usuario.objects.filter(id__in=tutores))
+        messages.success(request, "Alterações salvas com sucesso!")
 
     return redirect('perfil')
 
@@ -579,7 +585,7 @@ def chat(request):
             ).order_by("-horario").first()
 
             if ultima:
-                texto = ultima.mensagem
+                texto = ultima.mensagem or "📷 Imagem"
                 horario = ultima.horario
             else:
                 texto = "Nenhuma mensagem ainda"
@@ -645,21 +651,34 @@ def conversas(request, aula_id, usuario_id):
 
     if request.method == 'POST':
         texto = request.POST.get('mensagem', '').strip()
+        imagem = request.FILES.get('imagem')
 
-        if texto:
+        if imagem and (imagem.content_type not in ('image/jpeg', 'image/png') or imagem.size > 5 * 1024 * 1024):
+            messages.error(request, "A imagem tem que ser JPG ou PNG de até 5MB.")
+
+        elif texto or imagem:
             Chat.objects.create(
                 aula=aula,
                 usuario_from=eu,
                 usuario_to=outro,
                 mensagem=texto,
+                imagem=imagem,
             )
+
+            if texto:
+                aviso = "enviou uma mensagem."
+            else:
+                aviso = "enviou uma imagem."
 
             criar_notificacao(
                     destinatario=outro,
                     tipo=Notificacao.Tipo.MENSAGEM,
-                    mensagem=f"{eu.nome or 'Um usuário'} enviou uma mensagem.",
+                    mensagem=f"{eu.nome or 'Um usuário'} {aviso}",
                     link=reverse('conversas', args=[aula.id, eu.id])
                 )
+
+        # volta pra mesma conversa (assim o F5 não manda a mensagem de novo)
+        return redirect('conversas', aula.id, outro.id)
 
     return render(request, 'conversas.html', {
         'mensagens': mensagens,
