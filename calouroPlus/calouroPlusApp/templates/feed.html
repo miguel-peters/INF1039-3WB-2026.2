@@ -120,6 +120,23 @@
             </article>
             {% endwith %}
             {% empty %}
+            {% if form.so_seguindo.value and not user.seguindo.exists %}
+            <div class="vazio">
+                <h2>Você ainda não segue nenhum tutor.</h2>
+                <p>Clique em "Seguir tutor" nas aulas do feed. Depois, as aulas dos tutores que você segue aparecem aqui.</p>
+                <div class="grupo-botoes">
+                    <a href="{% url 'feed' %}" class="btn btn-escuro">Ver todas as aulas</a>
+                </div>
+            </div>
+            {% elif form.so_seguindo.value %}
+            <div class="vazio">
+                <h2>Os tutores que você segue não têm aulas marcadas.</h2>
+                <p>Quando eles criarem uma aula nova, ela aparece aqui.</p>
+                <div class="grupo-botoes">
+                    <a href="{% url 'feed' %}" class="btn btn-escuro">Ver todas as aulas</a>
+                </div>
+            </div>
+            {% else %}
             <div class="vazio">
                 <h2>Nenhuma aula encontrada.</h2>
                 <p>Tente outra matéria ou limpe os filtros.{% if user.papel.nome == "Tutor" %} Se ninguém ensina o que você procura, crie a primeira aula.{% endif %}</p>
@@ -130,6 +147,7 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
             {% endfor %}
         </section>
     </main>

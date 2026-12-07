@@ -16,13 +16,28 @@
     <main class="pagina pagina-estreita" id="conteudo">
         <a href="{% url 'chat' %}" class="voltar-link">← Conversas</a>
 
+        {% if messages %}
+        <div class="avisos" role="status">
+            {% for mensagem in messages %}
+                <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <section class="chat-container">
             <h1 class="chat-header">{{ outro.nome|default:outro.username }}</h1>
 
             <div class="chat-messages" id="mensagens">
                 {% for msg in mensagens %}
                     <div class="message {% if msg.usuario_from == user %}sent-message{% else %}received-message{% endif %}">
-                        <p class="message-text">{{ msg.mensagem }}</p>
+                        {% if msg.imagem %}
+                            <a href="{{ msg.imagem.url }}" target="_blank">
+                                <img src="{{ msg.imagem.url }}" alt="Imagem enviada" class="message-image">
+                            </a>
+                        {% endif %}
+                        {% if msg.mensagem %}
+                            <p class="message-text">{{ msg.mensagem }}</p>
+                        {% endif %}
                         <p class="message-time">{{ msg.horario|date:"H:i" }}</p>
                     </div>
                 {% empty %}
@@ -30,9 +45,15 @@
                 {% endfor %}
             </div>
 
-            <form method="POST" class="message-input" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Enviando...';">
+            <p class="anexo-nome" id="anexo-nome" hidden></p>
+
+            <form method="POST" class="message-input" enctype="multipart/form-data">
                 {% csrf_token %}
-                <input type="text" name="mensagem" class="campo-solto" aria-label="Mensagem" placeholder="Digite sua mensagem..." required>
+                <label class="btn btn-claro anexar" aria-label="Enviar imagem">
+                    📷
+                    <input type="file" name="imagem" id="campo-imagem" accept="image/png, image/jpeg" hidden>
+                </label>
+                <input type="text" name="mensagem" class="campo-solto" aria-label="Mensagem" placeholder="Digite sua mensagem...">
                 <button type="submit" class="btn btn-azul">Enviar</button>
             </form>
         </section>
@@ -43,6 +64,20 @@
         (function () {
             var lista = document.getElementById('mensagens');
             if (lista) { lista.scrollTop = lista.scrollHeight; }
+        })();
+
+        // Mostra o nome da imagem escolhida antes de enviar.
+        (function () {
+            var campo = document.getElementById('campo-imagem');
+            var nome = document.getElementById('anexo-nome');
+            campo.addEventListener('change', function () {
+                if (campo.files.length > 0) {
+                    nome.textContent = 'Imagem: ' + campo.files[0].name;
+                    nome.hidden = false;
+                } else {
+                    nome.hidden = true;
+                }
+            });
         })();
     </script>
 </body>

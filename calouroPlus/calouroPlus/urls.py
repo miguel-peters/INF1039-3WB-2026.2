@@ -63,6 +63,7 @@ urlpatterns = [
     path('perfil/editar/', views.editar_perfil, name='editar_perfil'),
     path('perfil/alterar-senha/', views.alterar_senha, name='alterar_senha'),
     path('perfil/foto/', views.alterar_foto, name='alterar_foto'),
+    path('perfil/salvar/', views.salvar_perfil, name='salvar_perfil'),
     path('perfil/remover-materia/<int:disciplina_id>/', views.remover_materia, name='remover_materia'),
     path('perfil/adicionar-materia/', views.adicionar_materia, name='adicionar_materia'),
 

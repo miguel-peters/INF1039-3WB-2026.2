@@ -91,7 +91,7 @@
                     <a href="{% url 'detalhes_aula' aula.id %}" class="btn btn-escuro">Ver detalhes</a>
 
                     {% if aula.tutor != user and aula.horario >= agora %}
-                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}" data-confirmar="Quer mesmo cancelar sua inscrição nessa aula?">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-perigo">Desinscrever-se</button>
                     </form>

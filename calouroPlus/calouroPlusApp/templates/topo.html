@@ -83,3 +83,71 @@
         </div>
     </div>
 </header>
+
+<!-- MODAL DE CONFIRMAÇÃO
+     Qualquer formulário ou link com data-confirmar="pergunta" abre essa janela antes. -->
+<div class="modal-fundo" id="modal-confirmacao" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <h2 id="modal-titulo">Tem certeza?</h2>
+        <p id="modal-texto"></p>
+        <div class="grupo-botoes">
+            <button type="button" class="btn btn-claro" id="modal-cancelar">Cancelar</button>
+            <button type="button" class="btn btn-perigo" id="modal-confirmar">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var fundo = document.getElementById('modal-confirmacao');
+        var texto = document.getElementById('modal-texto');
+        var acao = null;
+
+        function abrir(pergunta, quandoConfirmar) {
+            texto.textContent = pergunta;
+            acao = quandoConfirmar;
+            fundo.hidden = false;
+            document.getElementById('modal-cancelar').focus();
+        }
+
+        function fechar() {
+            fundo.hidden = true;
+            acao = null;
+        }
+
+        // Formulários (excluir aula, desinscrever...)
+        document.addEventListener('submit', function (evento) {
+            var form = evento.target;
+            if (form.dataset.confirmar) {
+                evento.preventDefault();
+                abrir(form.dataset.confirmar, function () { form.submit(); });
+            }
+        });
+
+        // Links (sair da conta)
+        document.addEventListener('click', function (evento) {
+            var link = evento.target.closest('a[data-confirmar]');
+            if (link) {
+                evento.preventDefault();
+                abrir(link.dataset.confirmar, function () { window.location.href = link.href; });
+            }
+        });
+
+        document.getElementById('modal-cancelar').addEventListener('click', fechar);
+
+        document.getElementById('modal-confirmar').addEventListener('click', function () {
+            var fazer = acao;
+            fechar();
+            if (fazer) { fazer(); }
+        });
+
+        // Clicar fora da janela ou apertar Esc também cancela
+        fundo.addEventListener('click', function (evento) {
+            if (evento.target === fundo) { fechar(); }
+        });
+
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Escape' && !fundo.hidden) { fechar(); }
+        });
+    })();
+</script>
