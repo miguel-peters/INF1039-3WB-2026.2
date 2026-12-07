@@ -9,7 +9,14 @@
 
         <nav aria-label="Principal">
             <a href="{% url 'feed' %}"{% if ativa == 'feed' %} aria-current="page"{% endif %}>Feed</a>
-            <a href="{% url 'chat' %}"{% if ativa == 'chat' %} aria-current="page"{% endif %}>Conversas</a>
+                        <a href="{% url 'chat' %}"{% if ativa == 'chat' %} aria-current="page"{% endif %}>
+                <span class="conversas-menu">
+                    Conversas
+                    {% if mensagens_nao_lidas %}
+                        <span class="conversas-ponto" role="img" aria-label="Mensagens não lidas"></span>
+                    {% endif %}
+                </span>
+            </a>
             <a href="{% url 'minhas_aulas' %}"{% if ativa == 'aulas' %} aria-current="page"{% endif %}>Aulas</a>
         </nav>
 
