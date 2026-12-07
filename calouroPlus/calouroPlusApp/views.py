@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.urls import reverse
+from django.core.mail import send_mail
 
 
 # ARQUIVOS DO PROJETO
@@ -179,7 +180,7 @@ def minhas_aulas(request):
     total_proximas = aulas.filter(horario__gte=agora).count()
     total_passadas = aulas.filter(horario__lt=agora).count()
 
-    filtro = request.GET.get('filtro', 'todas')
+    filtro = request.GET.get('filtro', 'proximas')
 
     if papel == 'tutor':
         filtro = 'proximas'
@@ -360,6 +361,9 @@ def perfil(request):
 
     contexto = {
         "usuario": usuario,
+        "disciplinas_disponiveis": Disciplina.objects.exclude(
+            id__in=usuario.disciplinas.all()
+        ),
         "media": media,
         "total_avaliacoes": total_avaliacoes,
         "avaliacoes": avaliacoes
@@ -414,6 +418,18 @@ def seguir_tutor(request, tutor_id):
 def remover_materia(request, disciplina_id):
     disciplina = get_object_or_404(Disciplina, id=disciplina_id)
     request.user.disciplinas.remove(disciplina)
+
+    return redirect('perfil')
+
+
+# ADICIONAR MATÉRIA AO PERFIL
+
+@login_required
+@require_POST
+def adicionar_materia(request):
+    disciplina_id = request.POST.get('disciplina')
+    disciplina = get_object_or_404(Disciplina, id=disciplina_id)
+    request.user.disciplinas.add(disciplina)
 
     return redirect('perfil')
 
@@ -678,6 +694,23 @@ def conversas(request, aula_id, usuario_id):
                     mensagem=f"{eu.nome or 'Um usuário'} enviou uma mensagem.",
                     link=reverse('conversas', args=[aula.id, eu.id])
                 )
+
+            link = request.build_absolute_uri(
+                reverse('conversas', args=[aula.id, eu.id])
+            )
+
+            send_mail(
+                f"Nova mensagem de {eu.nome or eu.username} no Calouro+",
+                f"Olá, {outro.nome or outro.username}!\n\n"
+                f"{eu.nome or eu.username} te mandou uma mensagem sobre a aula de {aula.disciplina.nome}:\n\n"
+                f"\"{texto}\"\n\n"
+                f"Para responder, acesse: {link}",
+                None,
+                [outro.email],
+                fail_silently=True,
+            )
+
+        return redirect('conversas', aula_id=aula.id, usuario_id=outro.id)
 
     return render(request, 'conversas.html', {
         'mensagens': mensagens,
