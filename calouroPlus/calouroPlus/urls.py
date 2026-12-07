@@ -41,6 +41,9 @@ urlpatterns = [
         name='desinscrever_aula'
     ),
 
+    # AVALIAR AULA
+    path('aulas/<int:aula_id>/avaliar/', views.avaliar_aula, name='avaliar_aula'),
+
     # INSCRIÇÃO EM AULAS
     path(
         'aula/<int:id>/inscrever/',
@@ -65,6 +68,9 @@ urlpatterns = [
 
     # SEGUIR TUTOR
     path('tutor/<int:tutor_id>/seguir/', views.seguir_tutor, name='seguir_tutor'),
+
+    # PERFIL DO TUTOR
+    path('tutor/<int:tutor_id>/perfil/', views.perfil_tutor, name='perfil_tutor'),
 
     # SAIR
     path('sair/', views.sair, name='sair'),
