@@ -15,11 +15,15 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.urls import reverse
 from django.core.mail import send_mail
+from django.http import JsonResponse
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 
 
 # ARQUIVOS DO PROJETO
 from .forms import LoginForm, FiltroAulaForm, AulaForm, CompletarCadastroForm
 from .models import Aula, Usuario, Chat, Papel, Curso, Disciplina, Mensagem, Notificacao, Avaliacao
+from .consumers import nome_da_sala, dados_da_mensagem
 
 # LOGIN
 
@@ -50,6 +54,8 @@ def login_view(request):
 # GERAR NOTIFICAÇÕES
 
 def criar_notificacao(destinatario, tipo, mensagem, link=''):
+    if not destinatario.recebe(tipo):
+        return
     Notificacao.objects.create(
         destinatario=destinatario,
         tipo=tipo,
@@ -348,6 +354,32 @@ def completar_cadastro(request):
 
     return render(request, "completar_cadastro.html", contexto)
 
+# AVISOS QUE A PESSOA PODE LIGAR/DESLIGAR NO PERFIL
+# (chave, título, explicação)
+
+AVISOS_COMUNS = [
+    ('resumo_semanal', 'Resumo semanal por e-mail', 'Toda segunda-feira, um e-mail com as suas aulas marcadas.'),
+    ('email_mensagem', 'Nova mensagem por e-mail', 'Um e-mail quando alguém te mandar mensagem no chat.'),
+    ('mensagem', 'Nova mensagem no site', 'Um aviso nas notificações quando alguém te mandar mensagem.'),
+]
+
+AVISOS_ALUNO = [
+    ('alteracao', 'Aula alterada', 'Um aviso quando um tutor mudar uma aula em que você está inscrito.'),
+    ('exclusao', 'Aula excluída', 'Um aviso quando um tutor excluir uma aula em que você está inscrito.'),
+]
+
+AVISOS_TUTOR = [
+    ('inscricao', 'Novo aluno na aula', 'Um aviso quando um aluno se inscrever em uma aula sua.'),
+    ('cancelamento', 'Inscrição cancelada', 'Um aviso quando um aluno cancelar a inscrição em uma aula sua.'),
+    ('seguidor', 'Novo seguidor', 'Um aviso quando alguém começar a seguir você.'),
+]
+
+
+def avisos_do_usuario(usuario):
+    if usuario.papel and usuario.papel.nome == 'Tutor':
+        return AVISOS_COMUNS + AVISOS_TUTOR
+    return AVISOS_COMUNS + AVISOS_ALUNO
+
 
 # PERFIL
 
@@ -366,7 +398,11 @@ def perfil(request):
         ),
         "media": media,
         "total_avaliacoes": total_avaliacoes,
-        "avaliacoes": avaliacoes
+        "avaliacoes": avaliacoes,
+        "avisos": [
+            {"chave": c, "titulo": t, "texto": x, "ativo": usuario.recebe(c)}
+            for c, t, x in avisos_do_usuario(usuario)
+        ],
     }
 
     return render(request, "perfil.html", contexto)
@@ -419,10 +455,25 @@ def seguir_tutor(request, tutor_id):
 def salvar_perfil(request):
     materias = request.POST.getlist('remover_materias')
     tutores = request.POST.getlist('remover_tutores')
+    salvou = False
 
     if materias or tutores:
         request.user.disciplinas.remove(*Disciplina.objects.filter(id__in=materias))
         request.user.seguindo.remove(*Usuario.objects.filter(id__in=tutores))
+        salvou = True
+
+    # O que estiver marcado fica ligado; o que não estiver marcado é desligado.
+    # Avisos que não aparecem para o papel da pessoa continuam como estavam.
+    marcados = request.POST.getlist('avisos')
+    mostrados = [chave for chave, _, _ in avisos_do_usuario(request.user)]
+    desativados = [c for c in request.user.notificacoes_desativadas if c not in mostrados]
+    desativados += [c for c in mostrados if c not in marcados]
+    if sorted(desativados) != sorted(request.user.notificacoes_desativadas):
+        request.user.notificacoes_desativadas = desativados
+        request.user.save(update_fields=['notificacoes_desativadas'])
+        salvou = True
+
+    if salvou:
         messages.success(request, "Alterações salvas com sucesso!")
 
     return redirect('perfil')
@@ -666,6 +717,53 @@ def participa_da_aula(usuario, aula):
     e_aluno = aula.alunos.filter(id=usuario.id).exists()
     return e_tutor or e_aluno
 
+#AVISAR QUEM RECEBEU A MENSAGEM (notifcação + email)
+
+def avisar_mensagem(chat, url_base):
+    quem_enviou = chat.usuario_from
+    quem_recebeu = chat.usuario_to
+    aula = chat.aula
+    nome = quem_enviou.nome or quem_enviou.username
+    caminho = reverse('conversas', args=[aula.id, quem_enviou.id])
+
+
+    if chat.mensagem:
+        aviso = "enviou uma mensagem."
+        conteudo = f"{chat.mensagem}"
+    else:
+        aviso = "enviou uma imagem"
+        conteudo = "(uma imagem)"
+
+    criar_notificacao(
+        destinatario=quem_recebeu,
+        tipo=Notificacao.Tipo.MENSAGEM,
+        mensagem=f"{quem_enviou.nome or 'Um usuário'} {aviso}",
+        link=caminho
+    )
+
+    send_mail(
+        f"Nova mensagem de {nome} no Calouro+",
+        f"Olá, {quem_recebeu.nome or quem_recebeu.username}!\n\n"
+        f"{nome} te mandou uma mensagem sobre a aula de {aula.disciplina.nome}:\n\n"
+        f"{conteudo}\n\n"
+        f"Para responder, acesse: {url_base}{caminho}",
+        None,
+        [quem_recebeu.email],
+        fail_silently=True,
+    )
+
+    if not quem_recebeu.recebe('email_mensagem'):
+        return
+
+# MANDAR A MENSAGEM AO VIVO PARA QUEM TA COM A CONVERSA ABERTA
+
+def transmitir_mensagem(chat):
+    sala = nome_da_sala(chat.aula_id, chat.usuario_from_id, chat.usuario_to_id)
+    async_to_sync(get_channel_layer().group_send)(
+        sala,
+        {'type': 'nova_mensagem', **dados_da_mensagem(chat)}
+    )
+
 #FUNÇÃO CONVERSAS
 
 @login_required
@@ -686,12 +784,16 @@ def conversas(request, aula_id, usuario_id):
     if request.method == 'POST':
         texto = request.POST.get('mensagem', '').strip()
         imagem = request.FILES.get('imagem')
+        e_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
 
         if imagem and (imagem.content_type not in ('image/jpeg', 'image/png') or imagem.size > 5 * 1024 * 1024):
-            messages.error(request, "A imagem tem que ser JPG ou PNG de até 5MB.")
+            erro = "A imagem tem que ser JPG ou PNG de até 5MB."
+            if e_ajax:
+                return JsonResponse({'erro': erro}, status=400)
+            messages.error(request, erro)
 
         elif texto or imagem:
-            Chat.objects.create(
+            chat = Chat.objects.create(
                 aula=aula,
                 usuario_from=eu,
                 usuario_to=outro,
@@ -699,32 +801,11 @@ def conversas(request, aula_id, usuario_id):
                 imagem=imagem,
             )
 
-            if texto:
-                aviso = "enviou uma mensagem."
-            else:
-                aviso = "enviou uma imagem."
+            avisar_mensagem(chat, request.build_absolute_uri('/').rstrip('/'))
+            transmitir_mensagem(chat)
 
-            criar_notificacao(
-                    destinatario=outro,
-                    tipo=Notificacao.Tipo.MENSAGEM,
-                    mensagem=f"{eu.nome or 'Um usuário'} {aviso}",
-                    link=reverse('conversas', args=[aula.id, eu.id])
-                )
-
-            link = request.build_absolute_uri(
-                reverse('conversas', args=[aula.id, eu.id])
-            )
-
-            send_mail(
-                f"Nova mensagem de {eu.nome or eu.username} no Calouro+",
-                f"Olá, {outro.nome or outro.username}!\n\n"
-                f"{eu.nome or eu.username} te mandou uma mensagem sobre a aula de {aula.disciplina.nome}:\n\n"
-                f"\"{texto}\"\n\n"
-                f"Para responder, acesse: {link}",
-                None,
-                [outro.email],
-                fail_silently=True,
-            )
+        if e_ajax:
+            return JsonResponse({'ok': True})
 
         return redirect('conversas', aula_id=aula.id, usuario_id=outro.id)
 

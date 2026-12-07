@@ -16,6 +16,8 @@ class Command(BaseCommand):
 
         if weekday == 0:
             for usuario in Usuario.objects.all():
+                if not usuario.email or not usuario.recebe('resumo_semanal'):
+                    continue
                 aulas = Aula.objects.filter(alunos=usuario, horario__date__gte=today)
                 message = (
                     f'Olá! Você tem {aulas.count()} aula(s) marcada(s) no Calouro+.\n\n'

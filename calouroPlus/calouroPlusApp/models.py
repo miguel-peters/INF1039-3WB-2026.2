@@ -39,6 +39,10 @@ class Usuario(AbstractUser):
     foto = models.ImageField(upload_to='fotos_perfil/', blank=True, null=True)
     # Tutores que o usuário segue (quem é seguido vê a lista em "seguidores")
     seguindo = models.ManyToManyField('self', symmetrical=False, blank=True, related_name='seguidores')
+    notificacoes_desativadas = models.JSONField(default=list, blank=True)
+    
+    def recebe(self, chave):
+        return chave not in self.notificacoes_desativadas    
 
     def __str__(self):
         return self.nome or self.username

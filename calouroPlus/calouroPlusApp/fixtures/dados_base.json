@@ -3,7 +3,7 @@
   "model": "calouroPlusApp.curso",
   "pk": 1,
   "fields": {
-    "nome": "CiÍncia da ComputaÁ„o"
+    "nome": "Ci√™ncia da Computa√ß√£o"
   }
 },
 {
@@ -24,14 +24,14 @@
   "model": "calouroPlusApp.curso",
   "pk": 4,
   "fields": {
-    "nome": "Engenharia da ComputaÁ„o"
+    "nome": "Engenharia da Computa√ß√£o"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 5,
   "fields": {
-    "nome": "AdministraÁ„o"
+    "nome": "Administra√ß√£o"
   }
 },
 {
@@ -45,7 +45,7 @@
   "model": "calouroPlusApp.curso",
   "pk": 7,
   "fields": {
-    "nome": "CiÍncias BiolÛgicas"
+    "nome": "Ci√™ncias Biol√≥gicas"
   }
 },
 {
@@ -59,7 +59,7 @@
   "model": "calouroPlusApp.curso",
   "pk": 9,
   "fields": {
-    "nome": "ComunicaÁ„o"
+    "nome": "Comunica√ß√£o"
   }
 },
 {
@@ -87,14 +87,14 @@
   "model": "calouroPlusApp.curso",
   "pk": 13,
   "fields": {
-    "nome": "Engenharia do Controle e AutomaÁ„o"
+    "nome": "Engenharia do Controle e Automa√ß√£o"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 14,
   "fields": {
-    "nome": "Engenharia ElÈtrica"
+    "nome": "Engenharia El√©trica"
   }
 },
 {
@@ -108,35 +108,35 @@
   "model": "calouroPlusApp.curso",
   "pk": 16,
   "fields": {
-    "nome": "Engenharia Mec‚nica"
+    "nome": "Engenharia Mec√¢nica"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 17,
   "fields": {
-    "nome": "Engenharia de ProduÁ„o"
+    "nome": "Engenharia de Produ√ß√£o"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 18,
   "fields": {
-    "nome": "Engenharia QuÌmica"
+    "nome": "Engenharia Qu√≠mica"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 19,
   "fields": {
-    "nome": "Estudos de MÌdia"
+    "nome": "Estudos de M√≠dia"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 20,
   "fields": {
-    "nome": "Farm·cia"
+    "nome": "Farm√°cia"
   }
 },
 {
@@ -150,7 +150,7 @@
   "model": "calouroPlusApp.curso",
   "pk": 22,
   "fields": {
-    "nome": "FÌsica"
+    "nome": "F√≠sica"
   }
 },
 {
@@ -164,14 +164,14 @@
   "model": "calouroPlusApp.curso",
   "pk": 24,
   "fields": {
-    "nome": "HistÛria"
+    "nome": "Hist√≥ria"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 25,
   "fields": {
-    "nome": "InteligÍncia Artificial"
+    "nome": "Intelig√™ncia Artificial"
   }
 },
 {
@@ -192,28 +192,28 @@
   "model": "calouroPlusApp.curso",
   "pk": 28,
   "fields": {
-    "nome": "Matem·tica"
+    "nome": "Matem√°tica"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 29,
   "fields": {
-    "nome": "Matem·tica Aplicada e Computacional"
+    "nome": "Matem√°tica Aplicada e Computacional"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 30,
   "fields": {
-    "nome": "NeurociÍncias"
+    "nome": "Neuroci√™ncias"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 31,
   "fields": {
-    "nome": "NutriÁ„o"
+    "nome": "Nutri√ß√£o"
   }
 },
 {
@@ -234,28 +234,28 @@
   "model": "calouroPlusApp.curso",
   "pk": 34,
   "fields": {
-    "nome": "QuÌmica"
+    "nome": "Qu√≠mica"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 35,
   "fields": {
-    "nome": "RelaÁıes Internacionais"
+    "nome": "Rela√ß√µes Internacionais"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 36,
   "fields": {
-    "nome": "ServiÁo Social"
+    "nome": "Servi√ßo Social"
   }
 },
 {
   "model": "calouroPlusApp.curso",
   "pk": 37,
   "fields": {
-    "nome": "Sistemas de InformaÁ„o"
+    "nome": "Sistemas de Informa√ß√£o"
   }
 },
 {
@@ -290,42 +290,42 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 1,
   "fields": {
-    "nome": "C·lculo a Uma Vari·vel"
+    "nome": "C√°lculo a Uma Vari√°vel"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 2,
   "fields": {
-    "nome": "C·lculo a Mais de Uma Vari·vel"
+    "nome": "C√°lculo a Mais de Uma Vari√°vel"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 3,
   "fields": {
-    "nome": "¡lgebra Linear 1"
+    "nome": "√Ålgebra Linear 1"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 4,
   "fields": {
-    "nome": "ProgramaÁ„o em C"
+    "nome": "Programa√ß√£o em C"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 5,
   "fields": {
-    "nome": "Modelagem e ProgramaÁ„o"
+    "nome": "Modelagem e Programa√ß√£o"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 6,
   "fields": {
-    "nome": "InteraÁ„o Humano Computador"
+    "nome": "Intera√ß√£o Humano Computador"
   }
 },
 {
@@ -339,7 +339,7 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 8,
   "fields": {
-    "nome": "LÛgica para ComputaÁ„o"
+    "nome": "L√≥gica para Computa√ß√£o"
   }
 },
 {
@@ -353,35 +353,35 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 10,
   "fields": {
-    "nome": "Compreens„o Prod Texto TÈcnico"
+    "nome": "Compreens√£o Prod Texto T√©cnico"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 11,
   "fields": {
-    "nome": "Nivelamento de Matem·tica 1"
+    "nome": "Nivelamento de Matem√°tica 1"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 12,
   "fields": {
-    "nome": "O Humano e O FenÙnemo Religioso"
+    "nome": "O Humano e O Fen√¥nemo Religioso"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 13,
   "fields": {
-    "nome": "Estruturas de Dados AvanÁadas"
+    "nome": "Estruturas de Dados Avan√ßadas"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 14,
   "fields": {
-    "nome": "Software B·sico"
+    "nome": "Software B√°sico"
   }
 },
 {
@@ -402,14 +402,14 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 17,
   "fields": {
-    "nome": "Teste e MediÁ„o de Software"
+    "nome": "Teste e Medi√ß√£o de Software"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 18,
   "fields": {
-    "nome": "IntroduÁ„o a CiÍncia dos Dados"
+    "nome": "Introdu√ß√£o a Ci√™ncia dos Dados"
   }
 },
 {
@@ -430,35 +430,35 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 21,
   "fields": {
-    "nome": "ProgramaÁ„o Orientada Objetos"
+    "nome": "Programa√ß√£o Orientada Objetos"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 22,
   "fields": {
-    "nome": "IntroduÁ„o a Matem·tica Discreta"
+    "nome": "Introdu√ß√£o a Matem√°tica Discreta"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 23,
   "fields": {
-    "nome": "¡lgebra Linear 2"
+    "nome": "√Ålgebra Linear 2"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 24,
   "fields": {
-    "nome": "…tica Crist„"
+    "nome": "√âtica Crist√£"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 25,
   "fields": {
-    "nome": "An·lise Lexicos e Sint·ticos"
+    "nome": "An√°lise Lexicos e Sint√°ticos"
   }
 },
 {
@@ -479,56 +479,56 @@
   "model": "calouroPlusApp.disciplina",
   "pk": 28,
   "fields": {
-    "nome": "Redes de ComunicaÁ„o de Dados"
+    "nome": "Redes de Comunica√ß√£o de Dados"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 29,
   "fields": {
-    "nome": "InteligÍncia Artificial"
+    "nome": "Intelig√™ncia Artificial"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 30,
   "fields": {
-    "nome": "…tica Socioambiental e Direitos Humanos"
+    "nome": "√âtica Socioambiental e Direitos Humanos"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 31,
   "fields": {
-    "nome": "Semin·rios"
+    "nome": "Semin√°rios"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 32,
   "fields": {
-    "nome": "Projeto e ConstruÁ„o de Sistemas"
+    "nome": "Projeto e Constru√ß√£o de Sistemas"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 33,
   "fields": {
-    "nome": "SeguranÁa da InformaÁ„o"
+    "nome": "Seguran√ßa da Informa√ß√£o"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 34,
   "fields": {
-    "nome": "An·lise de Algoritmos"
+    "nome": "An√°lise de Algoritmos"
   }
 },
 {
   "model": "calouroPlusApp.disciplina",
   "pk": 35,
   "fields": {
-    "nome": "Est·gio Supervisionado"
+    "nome": "Est√°gio Supervisionado"
   }
 },
 {

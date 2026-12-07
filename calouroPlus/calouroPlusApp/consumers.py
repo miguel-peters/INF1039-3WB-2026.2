@@ -6,6 +6,22 @@ from django.utils import timezone
 
 from .models import Aula, Chat, Usuario
 
+
+def nome_da_sala(aula_id, usuario_a, usuario_b):
+    menor, maior = sorted([usuario_a, usuario_b])
+    return f'chat_{aula_id}_{menor}_{maior}'
+
+
+def dados_da_mensagem(chat):
+    return {
+        'id': chat.id,
+        'mensagem': chat.mensagem,
+        'imagem': chat.imagem.url if chat.imagem else '',
+        'de_id': chat.usuario_from_id,
+        'horario': timezone.localtime(chat.horario).strftime('%H:%M'),
+    }
+
+
 class ChatConsumer(AsyncJsonWebsocketConsumer):
 
     async def connect(self):
@@ -24,8 +40,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             await self.close()
             return
 
-        menor, maior = sorted([self.eu.id, self.outro_id])
-        self.sala = f'chat_{aula_id}_{menor}_{maior}'
+        self.sala = nome_da_sala(aula_id, self.eu.id, self.outro_id)
 
         await self.channel_layer.group_add(self.sala, self.channel_name)
         await self.accept()
@@ -36,7 +51,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             await self.channel_layer.group_discard(self.sala, self.channel_name)
 
     async def receive(self, text_data=None, bytes_data=None):
-        try: 
+        try:
             texto = json.loads(text_data).get('mensagem', '')
         except (ValueError, AttributeError):
             return
@@ -45,21 +60,19 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         if not texto:
             return
 
-        chat = await self.salvar(texto)
+        dados = await self.salvar(texto)
 
         await self.channel_layer.group_send(self.sala, {
-            'type' : 'nova_mensagem',
-            'mensagem' : chat.mensagem,
-            'de_id' : self.eu.id,
-            'horario' : timezone.localtime(chat.horario).strftime('%H:%M'),
+            'type': 'nova_mensagem',
+            **dados,
         })
 
     async def nova_mensagem(self, evento):
-        await self.send(text_data=json.dumps({
-            'mensagem' : evento['mensagem'],
-            'de_id' : evento['de_id'],
-            'horario' : evento['horario'],
-        }))
+        dados = {chave: valor for chave, valor in evento.items() if chave != 'type'}
+        await self.send(text_data=json.dumps(dados))
+
+        if dados['de_id'] != self.eu.id:
+            await self.marcar_como_lida(dados['id'])
 
     @database_sync_to_async
     def conversa_permitida(self):
@@ -79,9 +92,25 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def salvar(self, texto):
-        return Chat.objects.create(
+        from .views import avisar_mensagem
+
+        chat = Chat.objects.create(
             aula_id=self.aula_id,
             usuario_from=self.eu,
             usuario_to_id=self.outro_id,
             mensagem=texto,
         )
+
+        avisar_mensagem(chat, self.endereco_do_site())
+
+        return dados_da_mensagem(chat)
+
+    def endereco_do_site(self):
+        cabecalhos = dict(self.scope['headers'])
+        host = cabecalhos.get(b'host', b'127.0.0.1:8000').decode()
+        esquema = 'https' if self.scope.get('scheme') == 'wss' else 'http'
+        return f'{esquema}://{host}'
+
+    @database_sync_to_async
+    def marcar_como_lida(self, chat_id):
+        Chat.objects.filter(id=chat_id, usuario_to=self.eu).update(lida=True)
