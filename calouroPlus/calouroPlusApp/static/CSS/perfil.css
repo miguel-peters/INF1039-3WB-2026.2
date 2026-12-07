@@ -239,3 +239,20 @@ label.opcao > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .interruptor:checked { background: var(--azul); }
 .interruptor:checked::after { left: 23px; }
 .interruptor:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+/* Campo para digitar a matéria */
+.linha-adicionar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.linha-adicionar input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    font: inherit;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+}
