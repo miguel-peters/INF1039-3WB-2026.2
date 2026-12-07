@@ -64,6 +64,9 @@
             var lista = document.getElementById('mensagens');
             var form = document.querySelector('.message-input');
             var campo = form.querySelector('input[name="mensagem"]');
+            var campoImagem = document.getElementById('campo-imagem');
+            var nomeAnexo = document.getElementById('anexo-nome');
+            var botao = form.querySelector('button[type="submit"]');
             var sala = document.querySelector('.chat-container');
             var meuId = Number(sala.dataset.meuId);
 
@@ -85,30 +88,90 @@
                 var balao = document.createElement('div');
                 balao.className = 'message ' + (dados.de_id === meuId ? 'sent-message' : 'received-message');
 
-                var texto = document.createElement('p');
-                texto.className = 'message-text';
-                texto.textContent = dados.mensagem;
+                if (dados.imagem) {
+                    var link = document.createElement('a');
+                    link.href = dados.imagem;
+                    link.target = '_blank';
+
+                    var figura = document.createElement('img');
+                    figura.src = dados.imagem;
+                    figura.alt = 'Imagem enviada';
+                    figura.className = 'message-image';
+                    figura.onload = rolarParaOFim;
+
+                    link.appendChild(figura);
+                    balao.appendChild(link);
+                }
+
+                if (dados.mensagem) {
+                    var texto = document.createElement('p');
+                    texto.className = 'message-text';
+                    texto.textContent = dados.mensagem;
+                    balao.appendChild(texto);
+                }
 
                 var hora = document.createElement('p');
                 hora.className = 'message-time';
                 hora.textContent = dados.horario;
-
-                balao.appendChild(texto);
                 balao.appendChild(hora);
+
                 lista.appendChild(balao);
                 rolarParaOFim();
             };
 
-            // Enviar: se a conexão estiver aberta, manda pelo WebSocket sem recarregar a página.
-            // Se não estiver, o formulário funciona do jeito antigo (recarregando).
+            function limparAnexo() {
+                campoImagem.value = '';
+                nomeAnexo.hidden = true;
+            }
+
+            function mostrarErro(mensagem) {
+                nomeAnexo.textContent = mensagem;
+                nomeAnexo.hidden = false;
+            }
+
+            // Enviar:
+            // - conexão fechada: o formulário funciona do jeito antigo (recarregando a página);
+            // - com imagem: manda o formulário em segundo plano e a mensagem chega pelo WebSocket;
+            // - só texto: manda pelo WebSocket.
             form.addEventListener('submit', function (evento) {
+                if (socket.readyState !== WebSocket.OPEN) { return; }
+
+                evento.preventDefault();
                 var texto = campo.value.trim();
-                if (socket.readyState === WebSocket.OPEN) {
-                    evento.preventDefault();
-                    if (texto) {
-                        socket.send(JSON.stringify({ mensagem: texto }));
-                        campo.value = '';
-                    }
+
+                if (campoImagem.files.length > 0) {
+                    botao.disabled = true;
+
+                    fetch(window.location.pathname, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    })
+                    .then(function (resposta) {
+                        return resposta.json().then(function (dados) {
+                            return { ok: resposta.ok, dados: dados };
+                        });
+                    })
+                    .then(function (resultado) {
+                        if (resultado.ok) {
+                            campo.value = '';
+                            limparAnexo();
+                        } else {
+                            limparAnexo();
+                            mostrarErro(resultado.dados.erro || 'Não foi possível enviar a imagem.');
+                        }
+                    })
+                    .catch(function () {
+                        mostrarErro('Não foi possível enviar a imagem.');
+                    })
+                    .then(function () {
+                        botao.disabled = false;
+                    });
+
+                } else if (texto) {
+                    socket.send(JSON.stringify({ mensagem: texto }));
+                    campo.value = '';
                 }
             });
         })();

@@ -50,7 +50,7 @@
 
                 <div class="dupla">
                     <div class="campo">
-                        <label for="{{ form.preco.id_for_label }}">Preço em R$ <span class="vermelho">*</span></label>
+                        <label for="{{ form.preco.id_for_label }}">Preço em R$ <span class="vermelho">*</span> <span class="ajuda">(use 0 para aula gratuita)</span></label>
                         {{ form.preco }}
                         {{ form.preco.errors }}
                     </div>
@@ -69,7 +69,7 @@
                 </div>
 
                 <div class="campo">
-                    <label for="{{ form.local.id_for_label }}">Local <span class="vermelho">*</span></label>
+                    <label for="{{ form.local.id_for_label }}">Local <span class="ajuda">(obrigatório se a aula for presencial)</span></label>
                     {{ form.local }}
                     {{ form.local.errors }}
                 </div>
