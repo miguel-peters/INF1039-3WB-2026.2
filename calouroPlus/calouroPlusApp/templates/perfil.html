@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
 
     <title>Perfil | Calouro+</title>
 </head>
@@ -97,7 +98,7 @@
                     <p class="texto-suave">Nenhuma matéria selecionada.</p>
                 {% endfor %}
 
-                <button type="button" class="btn btn-claro">Adicionar matéria</button>
+                <a href="{% url 'editar_perfil' %}" class="btn btn-claro">Adicionar matéria</a>
             </div>
         </section>
 
@@ -118,6 +119,101 @@
                     <p class="texto-suave">Você ainda não segue nenhum tutor.</p>
                 {% endfor %}
             </div>
+        </section>
+
+        <!-- AVALIAÇÕES RECEBIDAS -->
+
+        <section class="caixa">
+            <div class="titulo-caixa">
+                <h2>Avaliações recebidas</h2>
+
+                <p class="texto-suave">
+                    {{ total_avaliacoes }} avaliaç{{ total_avaliacoes|pluralize:"ão,ões" }}
+                </p>
+            </div>
+
+            {% if total_avaliacoes %}
+
+                <div class="resumo-avaliacoes">
+                    <span class="estrela-media" aria-hidden="true">★</span>
+
+                    <div class="media-avaliacoes">
+                        <strong>{{ media|floatformat:1 }}</strong>
+                        <span>/ 5</span>
+                    </div>
+
+                    <div>
+                        <strong>Sua nota média</strong>
+                        <p>Com base nas avaliações dos seus alunos.</p>
+                    </div>
+                </div>
+
+                <ul class="lista-avaliacoes">
+
+                    {% for avaliacao in avaliacoes %}
+                        <li class="avaliacao-item">
+
+                            <div class="avaliacao-cabecalho">
+
+                                <div class="avaliacao-autor">
+
+                                    {% if avaliacao.aluno.foto %}
+                                        <img class="avaliacao-avatar"
+                                             src="{{ avaliacao.aluno.foto.url }}"
+                                             alt="">
+                                    {% else %}
+                                        <span class="avaliacao-avatar">
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username|first|upper }}
+                                        </span>
+                                    {% endif %}
+
+                                    <div>
+                                        <strong>
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username }}
+                                        </strong>
+
+                                        <span class="avaliacao-data">
+                                            {{ avaliacao.horario|date:"d/m/Y" }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div class="avaliacao-estrelas"
+                                     aria-label="{{ avaliacao.nota }} de 5 estrelas">
+
+                                    {% for estrela in "12345" %}
+                                        {% if forloop.counter <= avaliacao.nota %}
+                                            <span aria-hidden="true">★</span>
+                                        {% else %}
+                                            <span class="estrela-vazia" aria-hidden="true">★</span>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                            <p class="avaliacao-disciplina">
+                                {{ avaliacao.aula.disciplina.nome }}
+                            </p>
+
+                            {% if avaliacao.comentario %}
+                                <p class="avaliacao-comentario">{{ avaliacao.comentario }}</p>
+                            {% endif %}
+
+                        </li>
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <div class="sem-avaliacoes">
+                    Você ainda não recebeu avaliações.
+                </div>
+
+            {% endif %}
         </section>
 
         <section class="caixa">

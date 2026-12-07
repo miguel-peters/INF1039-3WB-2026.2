@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -7,6 +8,7 @@
 
     <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/minhas_aulas.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/avaliacoes.css' %}">
 
     <title>Detalhes da Aula | Calouro+</title>
 </head>
@@ -40,7 +42,10 @@
                 <div>
                     <dt>Tutor</dt>
                     <dd class="linha-tutor">
-                        <span>{{ aula.tutor.nome|default:aula.tutor.username }}</span>
+                        <a href="{% url 'perfil_tutor' aula.tutor.id %}" class="link-tutor">
+                            {{ aula.tutor.nome|default:aula.tutor.username }}
+                        </a>
+
                         {% if aula.tutor != user %}
                             <form method="POST" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
                                 {% csrf_token %}
@@ -84,7 +89,7 @@
                 </div>
             </dl>
 
-                        {% if e_tutor %}
+            {% if e_tutor %}
                 <section class="alunos-inscritos">
                     <h3>Alunos inscritos ({{ alunos_inscritos|length }})</h3>
 
@@ -115,6 +120,66 @@
                     </ul>
                 </section>
             {% endif %}
+
+            <!-- SISTEMA DE AVALIAÇÃO -->
+
+            {% if pode_avaliar %}
+                <section class="avaliar-aula">
+                    <h3>Avalie esta aula</h3>
+                    <p>Como foi sua experiência com o tutor?</p>
+
+                    <form method="POST" action="{% url 'avaliar_aula' aula.id %}">
+                        {% csrf_token %}
+
+                        <fieldset class="campo-nota">
+                            <legend class="rotulo-campo">Sua avaliação</legend>
+
+                            <div class="estrelas">
+                                <input type="radio" id="estrela5" name="nota" value="5" required>
+                                <label for="estrela5" title="5 estrelas" aria-label="5 estrelas">★</label>
+
+                                <input type="radio" id="estrela4" name="nota" value="4">
+                                <label for="estrela4" title="4 estrelas" aria-label="4 estrelas">★</label>
+
+                                <input type="radio" id="estrela3" name="nota" value="3">
+                                <label for="estrela3" title="3 estrelas" aria-label="3 estrelas">★</label>
+
+                                <input type="radio" id="estrela2" name="nota" value="2">
+                                <label for="estrela2" title="2 estrelas" aria-label="2 estrelas">★</label>
+
+                                <input type="radio" id="estrela1" name="nota" value="1">
+                                <label for="estrela1" title="1 estrela" aria-label="1 estrela">★</label>
+                            </div>
+                        </fieldset>
+
+                        <div class="campo">
+                            <label for="comentario">Comentário (opcional)</label>
+
+                            <textarea
+                                id="comentario"
+                                name="comentario"
+                                maxlength="500"
+                                rows="4"
+                                placeholder="Conte como foi sua experiência..."
+                            ></textarea>
+
+                            <p class="ajuda">Máximo de 500 caracteres.</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-escuro">
+                            Enviar avaliação
+                        </button>
+                    </form>
+                </section>
+
+            {% elif ja_avaliou %}
+                <section class="avaliacao-concluida">
+                    <strong>✓ Aula avaliada</strong>
+                    <p>Você já avaliou esta aula. Obrigado pelo seu feedback!</p>
+                </section>
+            {% endif %}
+
+            <!-- AÇÕES DA AULA -->
 
             <div class="grupo-botoes acoes-aula">
                 {% if aula_passada %}

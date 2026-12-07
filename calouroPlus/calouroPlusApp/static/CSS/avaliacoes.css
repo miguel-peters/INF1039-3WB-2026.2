@@ -1,0 +1,269 @@
+.link-tutor {
+    color: var(--azul-texto);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.link-tutor:hover {
+    text-decoration: underline;
+}
+
+/* ===== Formulário de avaliação ===== */
+
+.avaliar-aula {
+    margin: 24px 0;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--azul-claro);
+}
+
+.avaliar-aula h3 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.avaliar-aula > p {
+    margin: 0 0 20px;
+    color: var(--cinza-azul);
+    font-size: 0.9rem;
+}
+
+.campo-nota {
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+}
+
+.estrelas {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.estrelas input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.estrelas label {
+    margin: 0;
+    padding: 0 2px;
+    color: var(--campo);
+    font-size: 2.5rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: color 0.15s, transform 0.15s;
+}
+
+.estrelas input:checked ~ label,
+.estrelas label:hover,
+.estrelas label:hover ~ label {
+    color: #b77916;
+}
+
+.estrelas input:focus-visible + label {
+    outline: 3px solid var(--azul-escuro);
+    border-radius: 6px;
+}
+
+.estrelas label:hover {
+    transform: scale(1.08);
+}
+
+.avaliar-aula textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.avaliar-aula .ajuda {
+    margin: 6px 0 0;
+}
+
+.avaliacao-concluida {
+    margin: 24px 0;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--azul-claro);
+    color: var(--azul-texto);
+}
+
+.avaliacao-concluida p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+/* ===== Resumo das avaliações ===== */
+
+.resumo-avaliacoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin: 18px 0;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--azul-claro);
+}
+
+.media-avaliacoes {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.media-avaliacoes strong {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.media-avaliacoes span {
+    color: var(--cinza-azul);
+    font-size: 1rem;
+}
+
+.estrela-media {
+    color: #b77916;
+    font-size: 1.8rem;
+}
+
+.resumo-avaliacoes p {
+    margin: 0;
+    color: var(--cinza-azul);
+    font-size: 0.9rem;
+}
+
+/* ===== Lista de avaliações ===== */
+
+.lista-avaliacoes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.avaliacao-item {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--linha);
+}
+
+.avaliacao-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.avaliacao-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.avaliacao-autor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.avaliacao-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--azul-claro);
+    color: var(--azul-texto);
+    font-weight: 600;
+    object-fit: cover;
+}
+
+.avaliacao-autor strong {
+    display: block;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.avaliacao-data {
+    color: var(--cinza-azul);
+    font-size: 0.8rem;
+}
+
+.avaliacao-estrelas {
+    color: #b77916;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.avaliacao-estrelas .estrela-vazia {
+    color: var(--campo);
+}
+
+.avaliacao-disciplina {
+    margin: 12px 0 4px;
+    color: var(--cinza-azul);
+    font-size: 0.85rem;
+}
+
+.avaliacao-comentario {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.sem-avaliacoes {
+    margin: 16px 0 0;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--azul-claro);
+    color: var(--cinza-azul);
+    text-align: center;
+}
+
+/* ===== Perfil público do tutor ===== */
+
+.perfil-tutor-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.perfil-tutor-info h2 {
+    overflow-wrap: anywhere;
+}
+
+.perfil-tutor-info p {
+    margin: 4px 0;
+}
+
+.perfil-tutor-info .grupo-botoes {
+    margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+    .avaliar-aula {
+        padding: 18px;
+    }
+
+    .estrelas label {
+        font-size: 2.2rem;
+    }
+
+    .avaliar-aula .btn {
+        width: 100%;
+    }
+
+    .resumo-avaliacoes {
+        gap: 12px;
+    }
+
+    .avaliacao-cabecalho {
+        align-items: flex-start;
+    }
+}
