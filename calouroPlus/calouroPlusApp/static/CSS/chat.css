@@ -13,6 +13,7 @@
 }
 
 .conversa {
+    position: relative;
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr) auto;
     gap: 14px;
@@ -78,4 +79,18 @@
         grid-row: 2;
         margin-top: -8px;
     }
+}
+
+.conversa-ponto {
+    position: absolute;
+    top: 16px;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--azul-texto);
+    border-radius: 50%;
+}
+
+.conversa:has(.conversa-ponto) .conversa-hora {
+    padding-right: 20px;
 }

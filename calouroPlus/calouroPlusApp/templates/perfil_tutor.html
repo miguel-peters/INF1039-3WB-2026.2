@@ -1,0 +1,172 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/avaliacoes.css' %}">
+
+    <title>Perfil do Tutor | Calouro+</title>
+</head>
+<body>
+    {% include 'topo.html' with ativa='' %}
+
+    <main class="pagina pagina-estreita" id="conteudo">
+
+        {% if messages %}
+            <div class="avisos" role="status">
+                {% for mensagem in messages %}
+                    <p class="aviso aviso-{{ mensagem.tags }}">{{ mensagem }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="titulo">
+            <h1>Perfil do tutor</h1>
+        </div>
+
+        <p class="subtitulo espaco">
+            Conheça o tutor e confira as avaliações de outros alunos.
+        </p>
+
+        <section class="caixa foto-perfil">
+
+            {% if tutor.foto %}
+                <img src="{{ tutor.foto.url }}" alt="Foto do tutor">
+            {% else %}
+                <span class="inicial inicial-grande">
+                    {{ tutor.nome|default:tutor.username|first|upper }}
+                </span>
+            {% endif %}
+
+            <div class="perfil-tutor-info">
+                <h2>{{ tutor.nome|default:tutor.username }}</h2>
+                <p class="texto-suave">{{ tutor.curso }}</p>
+                <span class="chip">Tutor</span>
+
+                {% if tutor != user %}
+                    <div class="grupo-botoes">
+                        <form method="POST" action="{% url 'seguir_tutor' tutor.id %}">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="voltar" value="{{ request.path }}">
+
+                            <button type="submit" class="btn btn-claro">
+                                {% if tutor in user.seguindo.all %}
+                                    Deixar de seguir
+                                {% else %}
+                                    Seguir tutor
+                                {% endif %}
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="caixa">
+            <div class="titulo-caixa">
+                <h2>Avaliações recebidas</h2>
+
+                <p class="texto-suave">
+                    {{ total_avaliacoes }} avaliaç{{ total_avaliacoes|pluralize:"ão,ões" }}
+                </p>
+            </div>
+
+            {% if total_avaliacoes %}
+
+                <div class="resumo-avaliacoes">
+                    <span class="estrela-media" aria-hidden="true">★</span>
+
+                    <div class="media-avaliacoes">
+                        <strong>{{ media|floatformat:1 }}</strong>
+                        <span>/ 5</span>
+                    </div>
+
+                    <div>
+                        <strong>Nota média</strong>
+                        <p>Com base nas avaliações dos alunos.</p>
+                    </div>
+                </div>
+
+                <ul class="lista-avaliacoes">
+
+                    {% for avaliacao in avaliacoes %}
+                        <li class="avaliacao-item">
+
+                            <div class="avaliacao-cabecalho">
+
+                                <div class="avaliacao-autor">
+
+                                    {% if avaliacao.aluno.foto %}
+                                        <img class="avaliacao-avatar"
+                                             src="{{ avaliacao.aluno.foto.url }}"
+                                             alt="">
+                                    {% else %}
+                                        <span class="avaliacao-avatar">
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username|first|upper }}
+                                        </span>
+                                    {% endif %}
+
+                                    <div>
+                                        <strong>
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username }}
+                                        </strong>
+
+                                        <span class="avaliacao-data">
+                                            {{ avaliacao.horario|date:"d/m/Y" }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div class="avaliacao-estrelas"
+                                     aria-label="{{ avaliacao.nota }} de 5 estrelas">
+
+                                    {% for estrela in "12345" %}
+                                        {% if forloop.counter <= avaliacao.nota %}
+                                            <span aria-hidden="true">★</span>
+                                        {% else %}
+                                            <span class="estrela-vazia" aria-hidden="true">★</span>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                            <p class="avaliacao-disciplina">
+                                {{ avaliacao.aula.disciplina.nome }}
+                            </p>
+
+                            {% if avaliacao.comentario %}
+                                <p class="avaliacao-comentario">{{ avaliacao.comentario }}</p>
+                            {% endif %}
+
+                        </li>
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <div class="sem-avaliacoes">
+                    Este tutor ainda não recebeu avaliações.
+                </div>
+
+            {% endif %}
+        </section>
+
+        <div class="grupo-botoes">
+            <a href="{% url 'feed' %}" class="btn btn-claro">
+                ← Voltar ao feed
+            </a>
+        </div>
+
+    </main>
+</body>
+</html>

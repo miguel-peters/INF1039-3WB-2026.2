@@ -41,6 +41,9 @@ urlpatterns = [
         name='desinscrever_aula'
     ),
 
+    # AVALIAR AULA
+    path('aulas/<int:aula_id>/avaliar/', views.avaliar_aula, name='avaliar_aula'),
+
     # INSCRIÇÃO EM AULAS
     path(
         'aula/<int:id>/inscrever/',
@@ -61,9 +64,14 @@ urlpatterns = [
     path('perfil/alterar-senha/', views.alterar_senha, name='alterar_senha'),
     path('perfil/foto/', views.alterar_foto, name='alterar_foto'),
     path('perfil/salvar/', views.salvar_perfil, name='salvar_perfil'),
+    path('perfil/remover-materia/<int:disciplina_id>/', views.remover_materia, name='remover_materia'),
+    path('perfil/adicionar-materia/', views.adicionar_materia, name='adicionar_materia'),
 
     # SEGUIR TUTOR
     path('tutor/<int:tutor_id>/seguir/', views.seguir_tutor, name='seguir_tutor'),
+
+    # PERFIL DO TUTOR
+    path('tutor/<int:tutor_id>/perfil/', views.perfil_tutor, name='perfil_tutor'),
 
     # SAIR
     path('sair/', views.sair, name='sair'),

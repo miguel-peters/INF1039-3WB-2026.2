@@ -1,5 +1,6 @@
 # BIBLIOTECAS DO PYTHON
 import unicodedata
+from datetime import timedelta
 
 
 # BIBLIOTECAS DO DJANGO
@@ -8,16 +9,17 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.forms import PasswordResetForm, PasswordChangeForm
-from django.db.models import Q
+from django.db.models import Q, Avg
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.urls import reverse
+from django.core.mail import send_mail
 
 
 # ARQUIVOS DO PROJETO
 from .forms import LoginForm, FiltroAulaForm, AulaForm, CompletarCadastroForm
-from .models import Aula, Usuario, Chat, Papel, Curso, Disciplina, Mensagem, Notificacao
+from .models import Aula, Usuario, Chat, Papel, Curso, Disciplina, Mensagem, Notificacao, Avaliacao
 
 # LOGIN
 
@@ -178,7 +180,7 @@ def minhas_aulas(request):
     total_proximas = aulas.filter(horario__gte=agora).count()
     total_passadas = aulas.filter(horario__lt=agora).count()
 
-    filtro = request.GET.get('filtro', 'todas')
+    filtro = request.GET.get('filtro', 'proximas')
 
     if papel == 'tutor':
         filtro = 'proximas'
@@ -238,8 +240,11 @@ def detalhes_aula(request, aula_id):
     )
 
     aula_passada = aula.horario < timezone.now()
+    aula_finalizada = timezone.now() >= aula.horario + timedelta(minutes = aula.duracao)
 
     e_tutor = aula.tutor == request.user
+    ja_avaliou = Avaliacao.objects.filter(aula=aula, aluno=request.user).exists()
+    pode_avaliar = aula_finalizada and not e_tutor and not ja_avaliou
 
     alunos_inscritos = aula.alunos.all().order_by('nome') if e_tutor else []
 
@@ -247,7 +252,9 @@ def detalhes_aula(request, aula_id):
         'aula': aula,
         'aula_passada': aula_passada,
         'e_tutor': e_tutor,
-        'alunos_inscritos': alunos_inscritos,
+        'pode_avaliar': pode_avaliar,
+        'ja_avaliou': ja_avaliou,
+        'alunos_inscritos': alunos_inscritos
     }
 
     return render(request, 'detalhes_aula.html', contexto)
@@ -347,9 +354,19 @@ def completar_cadastro(request):
 @login_required
 def perfil(request):
     usuario = request.user
+    media_avaliacoes = Avaliacao.objects.filter(aula__tutor=usuario).aggregate(Avg('nota'))
+    media = media_avaliacoes['nota__avg']
+    total_avaliacoes = Avaliacao.objects.filter(aula__tutor=usuario).count()
+    avaliacoes = Avaliacao.objects.filter(aula__tutor=usuario).order_by('-horario')
 
     contexto = {
-        "usuario": usuario
+        "usuario": usuario,
+        "disciplinas_disponiveis": Disciplina.objects.exclude(
+            id__in=usuario.disciplinas.all()
+        ),
+        "media": media,
+        "total_avaliacoes": total_avaliacoes,
+        "avaliacoes": avaliacoes
     }
 
     return render(request, "perfil.html", contexto)
@@ -407,6 +424,18 @@ def salvar_perfil(request):
         request.user.disciplinas.remove(*Disciplina.objects.filter(id__in=materias))
         request.user.seguindo.remove(*Usuario.objects.filter(id__in=tutores))
         messages.success(request, "Alterações salvas com sucesso!")
+
+    return redirect('perfil')
+
+
+# ADICIONAR MATÉRIA AO PERFIL
+
+@login_required
+@require_POST
+def adicionar_materia(request):
+    disciplina_id = request.POST.get('disciplina')
+    disciplina = get_object_or_404(Disciplina, id=disciplina_id)
+    request.user.disciplinas.add(disciplina)
 
     return redirect('perfil')
 
@@ -584,6 +613,8 @@ def chat(request):
                 Q(usuario_from=outro, usuario_to=usuario)
             ).order_by("-horario").first()
 
+            tem_nao_lidas = Chat.objects.filter(aula=aula, usuario_from=outro, usuario_to=usuario, lida=False).exists()
+
             if ultima:
                 texto = ultima.mensagem or "📷 Imagem"
                 horario = ultima.horario
@@ -597,6 +628,7 @@ def chat(request):
                 "ultima_mensagem": texto,
                 "horario": horario,
                 "aula_id": aula.id,
+                "tem_nao_lidas": tem_nao_lidas,
             })
 
     conversas.sort(
@@ -649,6 +681,8 @@ def conversas(request, aula_id, usuario_id):
         Q(usuario_from=outro, usuario_to=eu)
     ).order_by('horario')
 
+    mensagens.filter(usuario_to=eu, lida=False).update(lida=True)
+
     if request.method == 'POST':
         texto = request.POST.get('mensagem', '').strip()
         imagem = request.FILES.get('imagem')
@@ -677,8 +711,22 @@ def conversas(request, aula_id, usuario_id):
                     link=reverse('conversas', args=[aula.id, eu.id])
                 )
 
-        # volta pra mesma conversa (assim o F5 não manda a mensagem de novo)
-        return redirect('conversas', aula.id, outro.id)
+            link = request.build_absolute_uri(
+                reverse('conversas', args=[aula.id, eu.id])
+            )
+
+            send_mail(
+                f"Nova mensagem de {eu.nome or eu.username} no Calouro+",
+                f"Olá, {outro.nome or outro.username}!\n\n"
+                f"{eu.nome or eu.username} te mandou uma mensagem sobre a aula de {aula.disciplina.nome}:\n\n"
+                f"\"{texto}\"\n\n"
+                f"Para responder, acesse: {link}",
+                None,
+                [outro.email],
+                fail_silently=True,
+            )
+
+        return redirect('conversas', aula_id=aula.id, usuario_id=outro.id)
 
     return render(request, 'conversas.html', {
         'mensagens': mensagens,
@@ -786,3 +834,74 @@ def ler_todas_notificacoes(request):
     ).update(lida=True)
 
     return redirect('feed')
+
+
+# AVALIAR AULA
+
+@login_required
+@require_POST
+def avaliar_aula(request, aula_id):
+    aula = get_object_or_404(Aula, id = aula_id)
+
+    if aula.tutor == request.user or not aula.alunos.filter(id = request.user.id).exists():
+        messages.error(request, 'Você não pode avaliar esta aula.')
+        return redirect('minhas_aulas')
+
+    fim_aula = aula.horario + timedelta(minutes = aula.duracao)
+
+    if timezone.now() < fim_aula:
+        messages.error(request, "Você só pode avaliar a aula após o seu término.")
+        return redirect('detalhes_aula', aula_id = aula.id)
+
+    if Avaliacao.objects.filter(aula = aula, aluno = request.user).exists():
+        messages.error(request, "Você já avaliou esta aula.")
+        return redirect('detalhes_aula', aula_id = aula.id)
+
+    nota = request.POST.get('nota', '')
+    comentario = request.POST.get('comentario', '').strip()
+
+    if nota not in ('1', '2', '3', '4', '5'):
+        messages.error(request, "A nota deve estar entre 1 a 5.")
+        return redirect('detalhes_aula', aula_id=aula.id)
+
+    if len (comentario) > 500:
+        messages.error(request, 'O comentário deve ter no máximo 500 caracteres.')
+        return redirect('detalhes_aula', aula_id=aula.id)
+
+    avaliacao, criada = Avaliacao.objects.get_or_create(
+        aula = aula,
+        aluno = request.user,
+        defaults={'nota': int(nota), 'comentario': comentario }
+    )
+
+    if criada:
+        messages.success(request, "Avaliação enviada com sucesso!")
+    else:
+        messages.error(request, "Você já avaliou esta aula.")
+
+    return redirect('detalhes_aula', aula_id=aula.id)
+
+
+# PERFIL DO TUTOR
+
+@login_required
+
+def perfil_tutor(request, tutor_id):
+    tutor = get_object_or_404(Usuario, id=tutor_id)
+    avaliacoes = Avaliacao.objects.filter(aula__tutor=tutor).order_by('-horario')
+    media = avaliacoes.aggregate(Avg('nota'))['nota__avg']
+    total_avaliacoes = avaliacoes.count()
+
+    contexto = {
+        "tutor": tutor,
+        "media": media,
+        "total_avaliacoes": total_avaliacoes,
+        "avaliacoes": avaliacoes,
+    }
+
+    return render(request, 'perfil_tutor.html', contexto)
+
+
+
+
+    

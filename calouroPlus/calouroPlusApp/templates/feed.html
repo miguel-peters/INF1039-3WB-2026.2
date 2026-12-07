@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/feed.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/avaliacoes.css' %}">
 
     <title>Feed | Calouro+</title>
 </head>
@@ -77,7 +78,7 @@
                 <div class="corpo">
                     <div class="info">
                         <h3 class="materia">{{ aula.disciplina.nome }}</h3>
-                        <p class="tutor">com {{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                        <p class="tutor">com <a href="{% url 'perfil_tutor' aula.tutor.id %}" class="link-tutor">{{ aula.tutor.nome|default:aula.tutor.username }}</a></p>
                         {% if aula.tutor != user %}
                             <form method="post" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
                                 {% csrf_token %}
