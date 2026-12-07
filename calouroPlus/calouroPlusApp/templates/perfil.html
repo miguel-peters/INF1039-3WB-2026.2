@@ -103,17 +103,18 @@
             </div>
 
             {% if disciplinas_disponiveis %}
-            <details class="adicionar-materia">
-                <summary class="btn btn-claro">+ Adicionar matéria</summary>
-                <div class="materias opcoes-materia">
-                    {% for disciplina in disciplinas_disponiveis %}
-                        <button type="submit" form="form-adicionar" name="disciplina"
-                                value="{{ disciplina.id }}" class="materia-chip materia-opcao">
-                            + {{ disciplina.nome }}
-                        </button>
-                    {% endfor %}
+            <div class="adicionar-materia">
+                <label for="nova-materia" class="titulo-opcao">Adicionar matéria</label>
+                <div class="linha-adicionar">
+                    <input type="text" id="nova-materia" name="nome" form="form-adicionar"
+                           list="lista-materias" placeholder="Digite o nome da matéria"
+                           autocomplete="off" maxlength="50" required>
+                    <datalist id="lista-materias">
+                        {% for disciplina in disciplinas_disponiveis %}<option value="{{ disciplina.nome }}">{% endfor %}
+                    </datalist>
+                    <button type="submit" form="form-adicionar" class="btn btn-claro">Adicionar</button>
                 </div>
-            </details>
+            </div>
             {% endif %}
         </section>
 

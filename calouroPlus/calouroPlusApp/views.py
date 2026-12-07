@@ -484,9 +484,28 @@ def salvar_perfil(request):
 @login_required
 @require_POST
 def adicionar_materia(request):
-    disciplina_id = request.POST.get('disciplina')
-    disciplina = get_object_or_404(Disciplina, id=disciplina_id)
-    request.user.disciplinas.add(disciplina)
+    nome = normalizar(request.POST.get('nome', '').strip())
+    todas = Disciplina.objects.all()
+
+    # 1º tenta o nome exato (sem diferenciar maiúscula nem acento);
+    # 2º se não achar, aceita um pedaço do nome desde que só uma matéria combine.
+    exatas = [d for d in todas if normalizar(d.nome).lower() == nome.lower()]
+    parecidas = [d for d in todas if nome and nome.lower() in normalizar(d.nome).lower()]
+
+    if len(exatas) == 1:
+        disciplina = exatas[0]
+    elif len(parecidas) == 1:
+        disciplina = parecidas[0]
+    else:
+        if nome:
+            messages.error(request, "Não achei essa matéria. Escolha uma das opções que aparecem ao digitar.")
+        return redirect('perfil')
+
+    if request.user.disciplinas.filter(id=disciplina.id).exists():
+        messages.error(request, f"Você já tem {disciplina.nome} no seu perfil.")
+    else:
+        request.user.disciplinas.add(disciplina)
+        messages.success(request, f"{disciplina.nome} adicionada ao seu perfil!")
 
     return redirect('perfil')
 
