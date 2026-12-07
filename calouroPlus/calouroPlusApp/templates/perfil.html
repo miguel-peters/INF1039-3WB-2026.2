@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/perfil.css' %}">
 
     <title>Perfil | Calouro+</title>
 </head>
@@ -81,6 +82,9 @@
             </dl>
         </section>
 
+        <form method="POST" action="{% url 'salvar_perfil' %}" id="form-perfil">
+        {% csrf_token %}
+
         <section class="caixa">
             <div class="titulo-caixa">
                 <h2>Matérias de interesse</h2>
@@ -89,15 +93,27 @@
 
             <div class="materias">
                 {% for disciplina in usuario.disciplinas.all %}
-                    <form method="POST" action="{% url 'remover_materia' disciplina.id %}">
-                        {% csrf_token %}
-                        <span class="materia-chip">{{ disciplina.nome }} <button type="submit" class="remover" aria-label="Remover {{ disciplina.nome }}">&times;</button></span>
-                    </form>
+                    <label class="materia-chip">
+                        {{ disciplina.nome }}
+                        <input type="checkbox" name="remover_materias" value="{{ disciplina.id }}" hidden>
+                        <span class="remover" aria-hidden="true">&times;</span>
+                    </label>
                 {% empty %}
                     <p class="texto-suave">Nenhuma matéria selecionada.</p>
                 {% endfor %}
 
-                <button type="button" class="btn btn-claro">Adicionar matéria</button>
+                {% if disciplinas_disponiveis %}
+                    <form method="POST" action="{% url 'adicionar_materia' %}">
+                        {% csrf_token %}
+                        <select name="disciplina" required>
+                            <option value="">Escolha uma matéria</option>
+                            {% for disciplina in disciplinas_disponiveis %}
+                                <option value="{{ disciplina.id }}">{{ disciplina.nome }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-claro">Adicionar matéria</button>
+                    </form>
+                {% endif %}
             </div>
         </section>
 
@@ -109,15 +125,111 @@
 
             <div class="materias">
                 {% for tutor in usuario.seguindo.all %}
-                    <form method="POST" action="{% url 'seguir_tutor' tutor.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="voltar" value="{% url 'perfil' %}">
-                        <span class="materia-chip">{{ tutor.nome|default:tutor.username }} <button type="submit" class="remover" aria-label="Deixar de seguir {{ tutor.nome|default:tutor.username }}">&times;</button></span>
-                    </form>
+                    <label class="materia-chip">
+                        {{ tutor.nome|default:tutor.username }}
+                        <input type="checkbox" name="remover_tutores" value="{{ tutor.id }}" hidden>
+                        <span class="remover" aria-hidden="true">&times;</span>
+                    </label>
                 {% empty %}
                     <p class="texto-suave">Você ainda não segue nenhum tutor.</p>
                 {% endfor %}
             </div>
+        </section>
+        </form>
+
+        <!-- AVALIAÇÕES RECEBIDAS -->
+
+        <section class="caixa">
+            <div class="titulo-caixa">
+                <h2>Avaliações recebidas</h2>
+
+                <p class="texto-suave">
+                    {{ total_avaliacoes }} avaliaç{{ total_avaliacoes|pluralize:"ão,ões" }}
+                </p>
+            </div>
+
+            {% if total_avaliacoes %}
+
+                <div class="resumo-avaliacoes">
+                    <span class="estrela-media" aria-hidden="true">★</span>
+
+                    <div class="media-avaliacoes">
+                        <strong>{{ media|floatformat:1 }}</strong>
+                        <span>/ 5</span>
+                    </div>
+
+                    <div>
+                        <strong>Sua nota média</strong>
+                        <p>Com base nas avaliações dos seus alunos.</p>
+                    </div>
+                </div>
+
+                <ul class="lista-avaliacoes">
+
+                    {% for avaliacao in avaliacoes %}
+                        <li class="avaliacao-item">
+
+                            <div class="avaliacao-cabecalho">
+
+                                <div class="avaliacao-autor">
+
+                                    {% if avaliacao.aluno.foto %}
+                                        <img class="avaliacao-avatar"
+                                             src="{{ avaliacao.aluno.foto.url }}"
+                                             alt="">
+                                    {% else %}
+                                        <span class="avaliacao-avatar">
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username|first|upper }}
+                                        </span>
+                                    {% endif %}
+
+                                    <div>
+                                        <strong>
+                                            {{ avaliacao.aluno.nome|default:avaliacao.aluno.username }}
+                                        </strong>
+
+                                        <span class="avaliacao-data">
+                                            {{ avaliacao.horario|date:"d/m/Y" }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div class="avaliacao-estrelas"
+                                     aria-label="{{ avaliacao.nota }} de 5 estrelas">
+
+                                    {% for estrela in "12345" %}
+                                        {% if forloop.counter <= avaliacao.nota %}
+                                            <span aria-hidden="true">★</span>
+                                        {% else %}
+                                            <span class="estrela-vazia" aria-hidden="true">★</span>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                            <p class="avaliacao-disciplina">
+                                {{ avaliacao.aula.disciplina.nome }}
+                            </p>
+
+                            {% if avaliacao.comentario %}
+                                <p class="avaliacao-comentario">{{ avaliacao.comentario }}</p>
+                            {% endif %}
+
+                        </li>
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <div class="sem-avaliacoes">
+                    Você ainda não recebeu avaliações.
+                </div>
+
+            {% endif %}
         </section>
 
         <section class="caixa">
@@ -141,11 +253,47 @@
             </div>
         </section>
 
+        <p class="pendente" id="aviso-pendente" hidden>Você tem alterações que ainda não foram salvas.</p>
+
         <div class="grupo-botoes rodape-perfil">
-            <button type="button" class="btn btn-escuro">Salvar alterações</button>
-            <a href="{% url 'sair' %}" class="btn btn-perigo">Sair da conta</a>
+            <button type="submit" form="form-perfil" class="btn btn-escuro">Salvar alterações</button>
+            <button type="reset" form="form-perfil" class="btn btn-claro">Descartar alterações</button>
+            <a href="{% url 'sair' %}" class="btn btn-perigo" data-confirmar="Quer mesmo sair da sua conta?">Sair da conta</a>
         </div>
         <p class="voltar"><a href="{% url 'feed' %}">← Voltar ao início</a></p>
     </main>
+    <script>
+        // As matérias e tutores marcados com X só saem quando clicar em "Salvar alterações".
+        // "Descartar alterações" desmarca tudo e deixa o perfil como estava.
+        (function () {
+            var form = document.getElementById('form-perfil');
+            var aviso = document.getElementById('aviso-pendente');
+            var salvando = false;
+
+            function temMudanca() {
+                return form.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+            }
+
+            form.addEventListener('change', function () {
+                aviso.hidden = !temMudanca();
+            });
+
+            form.addEventListener('reset', function () {
+                aviso.hidden = true;
+            });
+
+            form.addEventListener('submit', function () {
+                salvando = true;
+            });
+
+            // Avisa se a pessoa tentar sair da página sem salvar nem descartar.
+            window.addEventListener('beforeunload', function (evento) {
+                if (temMudanca() && !salvando) {
+                    evento.preventDefault();
+                    evento.returnValue = '';
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

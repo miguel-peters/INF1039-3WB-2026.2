@@ -69,9 +69,7 @@
             </button>
         </form>
 
-        <p class="voltar">
-            <a href="{% url 'perfil' %}">← Voltar para o perfil</a>
-        </p>
+        <a href="{% url 'perfil' %}" class="btn btn-claro btn-largo descartar">Descartar alterações</a>
     </div>
 
     {{ cursos|json_script:"dados-cursos" }}

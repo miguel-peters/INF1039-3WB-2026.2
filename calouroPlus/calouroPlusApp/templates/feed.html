@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="{% static 'CSS/base.css' %}">
     <link rel="stylesheet" href="{% static 'CSS/feed.css' %}">
+    <link rel="stylesheet" href="{% static 'CSS/avaliacoes.css' %}">
 
     <title>Feed | Calouro+</title>
 </head>
@@ -77,7 +78,7 @@
                 <div class="corpo">
                     <div class="info">
                         <h3 class="materia">{{ aula.disciplina.nome }}</h3>
-                        <p class="tutor">com {{ aula.tutor.nome|default:aula.tutor.username }}</p>
+                        <p class="tutor">com <a href="{% url 'perfil_tutor' aula.tutor.id %}" class="link-tutor">{{ aula.tutor.nome|default:aula.tutor.username }}</a></p>
                         {% if aula.tutor != user %}
                             <form method="post" action="{% url 'seguir_tutor' aula.tutor.id %}" class="seguir">
                                 {% csrf_token %}
@@ -119,14 +120,34 @@
             </article>
             {% endwith %}
             {% empty %}
+            {% if form.so_seguindo.value and not user.seguindo.exists %}
             <div class="vazio">
-                <h2>Nenhuma aula encontrada.</h2>
-                <p>Tente outra matéria ou limpe os filtros. Se ninguém ensina o que você procura, crie a primeira aula.</p>
+                <h2>Você ainda não segue nenhum tutor.</h2>
+                <p>Clique em "Seguir tutor" nas aulas do feed. Depois, as aulas dos tutores que você segue aparecem aqui.</p>
                 <div class="grupo-botoes">
-                    <a href="{% url 'feed' %}" class="btn btn-claro">Limpar filtros</a>
-                    <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+                    <a href="{% url 'feed' %}" class="btn btn-escuro">Ver todas as aulas</a>
                 </div>
             </div>
+            {% elif form.so_seguindo.value %}
+            <div class="vazio">
+                <h2>Os tutores que você segue não têm aulas marcadas.</h2>
+                <p>Quando eles criarem uma aula nova, ela aparece aqui.</p>
+                <div class="grupo-botoes">
+                    <a href="{% url 'feed' %}" class="btn btn-escuro">Ver todas as aulas</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="vazio">
+                <h2>Nenhuma aula encontrada.</h2>
+                <p>Tente outra matéria ou limpe os filtros.{% if user.papel.nome == "Tutor" %} Se ninguém ensina o que você procura, crie a primeira aula.{% endif %}</p>
+                <div class="grupo-botoes">
+                    <a href="{% url 'feed' %}" class="btn btn-claro">Limpar filtros</a>
+                    {% if user.papel.nome == "Tutor" %}
+                        <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
             {% endfor %}
         </section>
     </main>

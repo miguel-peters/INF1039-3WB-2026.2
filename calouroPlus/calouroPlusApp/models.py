@@ -90,8 +90,10 @@ class Chat(models.Model):
    
     usuario_from = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mensagens_enviadas')
     usuario_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mensagens_recebidas')
-    mensagem = models.TextField()
+    mensagem = models.TextField(blank=True)
+    imagem = models.ImageField(upload_to='chat/', blank=True, null=True)
     horario = models.DateTimeField(auto_now_add=True)
+    lida = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['horario']
@@ -151,3 +153,23 @@ class Notificacao(models.Model):
 
     def __str__(self):
         return self.mensagem
+
+class Avaliacao(models.Model): 
+    aula = models.ForeignKey (Aula, on_delete=models.CASCADE, related_name='avaliacoes')
+    aluno = models.ForeignKey (settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='avaliacoes_realizadas')
+    nota = models.PositiveSmallIntegerField (choices=[(i, i) for i in range (1, 6)])
+    comentario = models.TextField (max_length=500, blank=True)
+    horario = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields = ['aula', 'aluno'],
+                name = 'avaliacao_unica_por_aluno' 
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.aluno} avaliou {self.aula.tutor} com nota {self.nota}'
+
+    

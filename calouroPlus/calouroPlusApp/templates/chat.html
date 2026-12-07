@@ -61,6 +61,9 @@
                     </div>
 
                     <span class="conversa-hora">{{ conversa.horario|date:"d/m H:i" }}</span>
+                    {% if conversa.tem_nao_lidas %}
+                        <span class="conversa-ponto" role="img" aria-label="Mensagens não lidas"></span>
+                    {% endif %}
                 </a>
             {% empty %}
                 <div class="vazio">

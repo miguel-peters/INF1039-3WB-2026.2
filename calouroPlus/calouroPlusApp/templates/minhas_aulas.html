@@ -91,7 +91,7 @@
                     <a href="{% url 'detalhes_aula' aula.id %}" class="btn btn-escuro">Ver detalhes</a>
 
                     {% if aula.tutor != user and aula.horario >= agora %}
-                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}">
+                    <form method="POST" action="{% url 'desinscrever_aula' aula.id %}" data-confirmar="Quer mesmo cancelar sua inscrição nessa aula?">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-perigo">Desinscrever-se</button>
                     </form>
@@ -103,8 +103,10 @@
         {% if papel_ativo == 'tutor' %}
             <h2>Nenhuma aula próxima.</h2>
             <p>Crie uma aula para disponibilizá-la aos alunos.</p>
-            <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
-        {% else %}
+            {% if user.papel.nome == "Tutor" %}
+                <a href="{% url 'criar_aula' %}" class="btn btn-escuro">Criar aula</a>
+            {% endif %}        
+            {% else %}
             <h2>Nenhuma aula encontrada.</h2>
             <p>Se inscreva em uma aula no Feed para ela aparecer aqui.</p>
             <a href="{% url 'feed' %}" class="btn btn-escuro">Ver o Feed</a>
