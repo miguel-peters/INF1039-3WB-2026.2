@@ -27,19 +27,21 @@
             <p class="contagem">{{ total_proximas|default:"0" }} próxima{{ total_proximas|default:0|pluralize }} · {{ total_passadas|default:"0" }} passada{{ total_passadas|default:0|pluralize }}</p>
         </div>
 
-        <div class="abas" role="group" aria-label="Meu vínculo com a aula">
-            <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro={{ filtro }}"
-               class="aba"
-               {% if papel_ativo == 'aluno' %}aria-current="true"{% endif %}>
-                Como aluno
-            </a>
+        {% if user.papel.nome == "Tutor" %}
+            <div class="abas" role="group" aria-label="Meu vínculo com a aula">
+                <a href="{% url 'minhas_aulas' %}?papel=aluno&amp;filtro={{ filtro }}"
+                class="aba"
+                {% if papel_ativo == 'aluno' %}aria-current="true"{% endif %}>
+                    Como aluno
+                </a>
 
-            <a href="{% url 'minhas_aulas' %}?papel=tutor&amp;filtro={{ filtro }}"
-               class="aba"
-               {% if papel_ativo == 'tutor' %}aria-current="true"{% endif %}>
-                Como tutor
-            </a>
-        </div>
+                <a href="{% url 'minhas_aulas' %}?papel=tutor&amp;filtro={{ filtro }}"
+                class="aba"
+                {% if papel_ativo == 'tutor' %}aria-current="true"{% endif %}>
+                    Como tutor
+                </a>
+            </div>
+        {% endif %}
 
         {% if papel_ativo == 'tutor' %}
 

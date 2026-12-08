@@ -33,17 +33,19 @@
             <button type="submit" class="btn btn-escuro">Buscar</button>
         </form>
 
-        <div class="abas">
-            <a href="?papel=aluno&busca={{ busca|urlencode }}"
-               class="aba"{% if papel_ativo == 'aluno' %} aria-current="true"{% endif %}>
-                Como aluno
-            </a>
+        {% if user.papel.nome == "Tutor" %}
+            <div class="abas">
+                <a href="?papel=aluno&busca={{ busca|urlencode }}"
+                class="aba"{% if papel_ativo == 'aluno' %} aria-current="true"{% endif %}>
+                    Como aluno
+                </a>
 
-            <a href="?papel=tutor&busca={{ busca|urlencode }}"
-               class="aba"{% if papel_ativo == 'tutor' %} aria-current="true"{% endif %}>
-                Como tutor
-            </a>
-        </div>
+                <a href="?papel=tutor&busca={{ busca|urlencode }}"
+                class="aba"{% if papel_ativo == 'tutor' %} aria-current="true"{% endif %}>
+                    Como tutor
+                </a>
+            </div>
+        {% endif %}
 
         <div class="lista-conversas" id="lista-conversas">
             {% for conversa in conversas %}
