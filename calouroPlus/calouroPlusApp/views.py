@@ -174,6 +174,9 @@ def minhas_aulas(request):
     if papel not in ('aluno', 'tutor'):
         papel = 'aluno'
 
+    if not e_tutor(request.user):
+        papel = 'aluno'
+
     aulas = Aula.objects.select_related(
         'tutor', 'disciplina'
     ).order_by('horario')
@@ -652,6 +655,9 @@ def chat(request):
     papel = request.GET.get("papel", "aluno")
     if papel not in ("aluno", "tutor"):
         papel = "aluno"
+
+    if not e_tutor(request.user):
+        papel = 'aluno'
 
     if papel == "tutor":
         aulas = Aula.objects.filter(tutor=usuario).select_related("disciplina")
